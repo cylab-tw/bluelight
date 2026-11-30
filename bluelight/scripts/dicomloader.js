@@ -78,9 +78,9 @@ function getDefaultImageObj(dataSet, type) {
         imageObj.GridFrameOffsetVector = dataSet.string(Tag.GridFrameOffsetVector).split("\\");
         for (var i in imageObj.GridFrameOffsetVector) imageObj.GridFrameOffsetVector[i] = parseInt(imageObj.GridFrameOffsetVector[i]);
     }
-
+    
     ////////////////////////////
-    if (dataSet.elements[Tag.ImageOrientationPatient]) {
+    if (dataSet.elements[Tag.ImageOrientationPatient]?.length) {
         imageObj.Orientation = dataSet.string(Tag.ImageOrientationPatient).split("\\");
         for (var o in imageObj.Orientation) imageObj.Orientation[o] = parseFloat(imageObj.Orientation[o]);
 
