@@ -83,9 +83,9 @@ function setImageOrientation2MarkCanvas(viewport, ctx) {
     //標記套用image Orientation和image Position，之後將以反方向旋轉
     if (CheckNull(viewport.Orientation) == false) {
         ctx.setTransform(new DOMMatrix(
-            [viewport.Orientation[0], -viewport.Orientation[3], 0, viewport.imagePosition[0] * (1.0 / viewport.PixelSpacing[0]),
-            -viewport.Orientation[1], viewport.Orientation[4], 0, viewport.imagePosition[1] * (1.0 / viewport.PixelSpacing[1]),
-            viewport.Orientation[2], viewport.Orientation[5], 0, viewport.imagePosition[2],
+            [viewport.Orientation[0], -viewport.Orientation[3], 0, viewport.imagePosition[0] * (1.0 / viewport.PixelSpacing[1]),
+            -viewport.Orientation[1],  viewport.Orientation[4], 0, viewport.imagePosition[1] * (1.0 / viewport.PixelSpacing[0]),
+             viewport.Orientation[2],  viewport.Orientation[5], 0, viewport.imagePosition[2],
                 0, 0, 0, 1
             ]));
         /*
@@ -425,9 +425,9 @@ function drawShutter(canvas, Mark, viewport) {
 }
 
 function drawPS(canvas, Mark, viewport) {
-    if (Mark.ImageHorizontalFlip == "Y" || Mark.ImageHorizontalFlip == "N") {
-        viewport.VerticalFlip = Mark.ImageHorizontalFlip == "Y" ? true : false;
-    }
+    if (typeof Mark.ImageHorizontalFlip === "boolean") 
+        viewport.HorizontalFlip = Mark.ImageHorizontalFlip;
+    
     if (Mark.ImageRotation > 0) {
         viewport.rotate = parseInt(Mark.ImageRotation);
         setTransform();
@@ -528,11 +528,11 @@ function drawRTSS(canvas, Mark, viewport) {
 
         ctx.beginPath();
         for (var o = 0; o < Mark.pointArray.length; o++) {
-            var x1 = Math.ceil((Mark.pointArray[o].x - viewport.imagePosition[0]) * (1.0 / viewport.PixelSpacing[0]));
-            var y1 = Math.ceil((Mark.pointArray[o].y - viewport.imagePosition[1]) * (1.0 / viewport.PixelSpacing[1]));
+            var x1 = Math.ceil((Mark.pointArray[o].x - viewport.imagePosition[0]) * (1.0 / viewport.PixelSpacing[1]));
+            var y1 = Math.ceil((Mark.pointArray[o].y - viewport.imagePosition[1]) * (1.0 / viewport.PixelSpacing[0]));
             var o2 = o == Mark.pointArray.length - 1 ? 0 : o + 1;
-            var x2 = Math.ceil((Mark.pointArray[o2].x - viewport.imagePosition[0]) * (1.0 / viewport.PixelSpacing[0]));
-            var y2 = Math.ceil((Mark.pointArray[o2].y - viewport.imagePosition[1]) * (1.0 / viewport.PixelSpacing[1]));
+            var x2 = Math.ceil((Mark.pointArray[o2].x - viewport.imagePosition[0]) * (1.0 / viewport.PixelSpacing[1]));
+            var y2 = Math.ceil((Mark.pointArray[o2].y - viewport.imagePosition[1]) * (1.0 / viewport.PixelSpacing[0]));
 
             if (o == 0) ctx.moveTo(x1, y1);
             else ctx.lineTo(x1, y1);

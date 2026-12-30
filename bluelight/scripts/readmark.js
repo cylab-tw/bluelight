@@ -652,7 +652,7 @@ function readDicomMark(dataSet) {
             var LUTData = dataSet.elements?.x20500010?.items[0]?.dataSet?.elements.x00283006;
             var windowCenter = dataSet.elements?.x00283110?.items[0]?.dataSet?.intString('x00281050');
             var windowWidth = dataSet.elements?.x00283110?.items[0]?.dataSet?.intString('x00281051');
-            if (dataSet.string("x00700041") == "Y" || dataSet.int16("x00700042") >= 90 || PresentationPixelMagnificationRatio || LUTData || !isNaN(WindowCenter) || !isNaN(WindowWidth)) {
+            if (dataSet.string("x00700041") == "Y" || dataSet.int16("x00700042") >= 90 || PresentationPixelMagnificationRatio || LUTData || !isNaN(windowCenter) || !isNaN(windowWidth)) {
               var x00081115DataSet = dataSet.elements.x00081115.items[ii2].dataSet.elements.x00081140.items;
               for (var s = 0; s < x00081115DataSet.length; s++) {
                 sop1 = x00081115DataSet[s].dataSet.string(Tag.ReferencedSOPInstanceUID);
@@ -678,7 +678,7 @@ function readDicomMark(dataSet) {
                 PatientMark.push(GspsMark);
                 refreshMark(GspsMark, false);
                 if (sop1) refreshMarkFromSop(sop1);
-                displayMark(GetViewport().index, firstLoad = true);
+                displayMark(GetViewport().index, true);
               }
             }
           } catch (ex) {

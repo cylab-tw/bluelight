@@ -33,8 +33,8 @@ function loadCalibration() {
             for (var mark of PatientMark) {
                 if (mark.type == 'CalibrationRuler') {
                     mark.Text = parseInt(
-                        getDistance(mark.Calibration_Point2[0] * viewport.PixelSpacing[0] - mark.Calibration_Point1[0] * viewport.PixelSpacing[0],
-                            mark.Calibration_Point2[1] * viewport.PixelSpacing[1] - mark.Calibration_Point1[1] * viewport.PixelSpacing[1])) + "mm";
+                        getDistance(mark.Calibration_Point2[0] * viewport.PixelSpacing[1] - mark.Calibration_Point1[0] * viewport.PixelSpacing[1],
+                                    mark.Calibration_Point2[1] * viewport.PixelSpacing[0] - mark.Calibration_Point1[1] * viewport.PixelSpacing[0])) + "mm";
                 }
             }
             displayAllRuler();
@@ -56,9 +56,9 @@ function loadCalibration() {
         }*/
         openCalibration = true;
         img2darkByClass("Calibration", !openCalibration);
-        getByid("CalibrationValue").style.display = "none";
-        getByid("CalibrationButton").style.display = "none";
-        getByid("CalibrationValue").value = "null";
+        getByid("CalibrationValue").style.display   = "none";
+        getByid("CalibrationButton").style.display  = "none";
+        getByid("CalibrationValue").value           = "null";
         removeCalibrationMark();
         openLeftImgClick = false;
         getByid("CalibrationDiv").style.display = ""
@@ -96,15 +96,15 @@ class CalibrationTool extends ToolEvt {
         var MeasureMark = new BlueLightMark();
 
         MeasureMark.setQRLevels(GetViewport().QRLevels);
-        MeasureMark.color = "#FF0000";
+        MeasureMark.color    = "#FF0000";
         MeasureMark.hideName = MeasureMark.showName = "ruler";
-        MeasureMark.type = "CalibrationRuler";
+        MeasureMark.type     = "CalibrationRuler";
 
         Calibration_previous_choose = MeasureMark;
         PatientMark.push(MeasureMark);
-        getByid("CalibrationValue").style.display = "none";
-        getByid("CalibrationButton").style.display = "none";
-        getByid("CalibrationValue").value = "null";
+        getByid("CalibrationValue").style.display   = "none";
+        getByid("CalibrationButton").style.display  = "none";
+        getByid("CalibrationValue").value           = "null";
 
         Calibration_Point1 = Calibration_Point2 = rotateCalculation(e, true);
         displayAllMark();
@@ -145,7 +145,7 @@ class CalibrationTool extends ToolEvt {
                 parseInt(getDistance(Calibration_Point2[0] - Calibration_Point1[0], Calibration_Point2[1] - Calibration_Point1[1]));
 
             refreshMark(MeasureMark);
-            getByid("CalibrationValue").style.display = "";
+            getByid("CalibrationValue").style.display  = "";
             getByid("CalibrationButton").style.display = "";
         }
 
@@ -172,8 +172,8 @@ function write_calibration() {
 
 function getCalibrationValue(e) {
     if (GetViewport().PixelSpacing) {
-        var value = parseInt(getDistance(Calibration_Point2[0] * GetViewport().PixelSpacing[0] - Calibration_Point1[0] * GetViewport().PixelSpacing[0],
-            Calibration_Point2[1] * GetViewport().PixelSpacing[1] - Calibration_Point1[1] * GetViewport().PixelSpacing[1]));
+        var value = parseInt(getDistance(Calibration_Point2[0] * GetViewport().PixelSpacing[1] - Calibration_Point1[0] * GetViewport().PixelSpacing[1],
+            Calibration_Point2[1] * GetViewport().PixelSpacing[0] - Calibration_Point1[1] * GetViewport().PixelSpacing[0]));
         return value + "mm";
     } else {
         var value = parseInt(getDistance(Calibration_Point2[0] - Calibration_Point1[0], Calibration_Point2[1] - Calibration_Point1[1]));
@@ -200,7 +200,7 @@ function drawCalibrationRuler(obj) {
         viewport.fillCircle(ctx, viewport, Mark.pointArray[0], 3, "#00FF00", 1.0);
         viewport.fillCircle(ctx, viewport, Mark.lastMark, 3, "#00FF00", 1.0);
 
-        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.lastMark, Mark.Text, 22, "#FF0000", alpha = 1.0);
+        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.lastMark, Mark.Text, 22, "#FF0000", 1.0);
 
     } catch (ex) { console.log(ex) }
 }

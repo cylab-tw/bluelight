@@ -437,7 +437,7 @@ function drawAngleRuler(obj) {
         if (length > 2) viewport.fillCircle(ctx, viewport, Mark.pointArray[1], 3, "#FF0000", 1.0);
         if (length > 2) viewport.fillCircle(ctx, viewport, Mark.pointArray[2], 3, "#FF0000", 1.0);
 
-        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.lastMark, Mark.Text, 22, "#FF0000", alpha = 1.0);
+        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.lastMark, Mark.Text, 22, "#FF0000", 1.0);
 
     } catch (ex) { }
 }
@@ -520,7 +520,7 @@ function drawAngleRuler2(obj) {
             viewport.fillCircle(ctx, viewport, Mark.pointArray[2], 3, "#FF0000", 1.0);
         }
 
-        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.lastMark, Mark.Text, 22, "#FF0000", alpha = 1.0);
+        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.lastMark, Mark.Text, 22, "#FF0000", 1.0);
     } catch (ex) { }
 }
 PLUGIN.PushMarkList(drawAngleRuler2);

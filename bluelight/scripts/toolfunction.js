@@ -40,11 +40,11 @@ function htmlEntities(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\r\n/g, "<br/>").replace(/\n/g, "<br/>");
 }
 
-function soryByKey(arr, key) {
+function sortByKey(arr, key) {
     return arr.sort((a, b) => a[key] - b[key]);
 }
 
-function soryByTwoKey(arr, key1, key2) {
+function sortByTwoKey(arr, key1, key2) {
     return arr.sort((a, b) => a[key1][key2] - b[key1][key2]);
 }
 
@@ -155,7 +155,7 @@ function hasScroll(element) {
     return element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth;
 }
 
-function getViewprtStretchSize(width, height, element) {
+function getViewportStretchSize(width, height, element) {
     var wi = (parseFloat(element.clientWidth))  / parseFloat(width);
     var he = (parseFloat(element.clientHeight)) / parseFloat(height);
     var small = he < wi ? he : wi;

@@ -23,8 +23,7 @@ function loadSopFromDataSet(dataSet, type) {
         readDicomOverlay(dataSet, PatientMark);
         return Sop;
     } catch (ex) {
-        if (!imageObj) ErrorMessage.pushErrorMessage(420, sop = ErrorSop, series = ErrorSeries, study = ErrorStudy);
-        else ErrorMessage.pushErrorMessage(450, sop, series, study);
+        ErrorMessage.pushErrorMessage(imageObj ? 450 : 420, ErrorSop, ErrorSeries, ErrorStudy);
     }
 }
 
@@ -66,7 +65,6 @@ function getDefaultImageObj(dataSet, type) {
     imageObj.invert = dataSet.string(Tag.PhotometricInterpretation) == "MONOCHROME1" ? true : false;
     imageObj.color = dataSet.int16(Tag.SamplesPerPixel) === 3;
     imageObj.NumberOfFrames = dataSet.intString(Tag.NumberOfFrames);
-    imageObj.photometricInterpretation = dataSet.string(Tag.PhotometricInterpretation);
     imageObj.width = imageObj.columns = dataSet.int16(Tag.Columns);
     imageObj.height = imageObj.rows = dataSet.int16(Tag.Rows);
     imageObj.StudyInstanceUID = dataSet.string(Tag.StudyInstanceUID);
@@ -106,12 +104,12 @@ function getDefaultImageObj(dataSet, type) {
     imageObj.slope = dataSet.floatString(Tag.RescaleSlope);
     imageObj.bitsAllocated = dataSet.int16(Tag.BitsAllocated);
     if (dataSet.string(Tag.PixelSpacing)) {
-        imageObj.rowPixelSpacing = parseFloat(dataSet.string(Tag.PixelSpacing).split("\\")[0]);
+        imageObj.rowPixelSpacing    = parseFloat(dataSet.string(Tag.PixelSpacing).split("\\")[0]);
         imageObj.columnPixelSpacing = parseFloat(dataSet.string(Tag.PixelSpacing).split("\\")[1]);
         imageObj.PixelSpacing = [imageObj.rowPixelSpacing, imageObj.columnPixelSpacing];
     }
     else if (dataSet.string(Tag.ImagerPixelSpacing)) {
-        imageObj.rowPixelSpacing = parseFloat(dataSet.string(Tag.ImagerPixelSpacing).split("\\")[0]);
+        imageObj.rowPixelSpacing    = parseFloat(dataSet.string(Tag.ImagerPixelSpacing).split("\\")[0]);
         imageObj.columnPixelSpacing = parseFloat(dataSet.string(Tag.ImagerPixelSpacing).split("\\")[1]);
         imageObj.PixelSpacing = [imageObj.rowPixelSpacing, imageObj.columnPixelSpacing];
     }
@@ -347,10 +345,10 @@ function getPixelDataFromDataSet(imageObj, dataSet, frameIndex = 0) {
 
         let frameOffset = PXL_Elem.dataOffset;
         switch (dataSet.uint16(Tag.BitsAllocated)) {
-            case 8: frameOffset += frameIndex * pixelsPerFrame; break;
+            case  8: frameOffset += frameIndex * pixelsPerFrame; break;
             case 16: frameOffset += frameIndex * pixelsPerFrame * 2; break;
             case 32: frameOffset += frameIndex * pixelsPerFrame * 4; break;
-            case 1: frameOffset += frameIndex * pixelsPerFrame * 0.125; break;
+            case  1: frameOffset += frameIndex * pixelsPerFrame * 0.125; break;
         }
         //if (imageObj.GridFrameOffsetVector && imageObj.GridFrameOffsetVector.length > frameIndex)
         //   frameOffset += imageObj.GridFrameOffsetVector[frameIndex];
@@ -358,7 +356,7 @@ function getPixelDataFromDataSet(imageObj, dataSet, frameIndex = 0) {
         if (frameOffset >= dataSet.byteArray.length) throw new Error('frame exceeds size of pixelData');
 
         //PixelRepresentation = 0 -> unsigned, PixelRepresentation = 1 -> signed
-        if (dataSet.uint16(Tag.BitsAllocated) == 8) return PixelProcessing(imageObj, dataSet, parsePixelData(dataSet.byteArray.buffer.slice(frameOffset, frameOffset + pixelsPerFrame), dataSet.uint16(Tag.PixelRepresentation), imageObj.bitsStored, imageObj.bitsAllocated, imageObj.isBigEndian));
+        if (dataSet.uint16(Tag.BitsAllocated) == 8)  return PixelProcessing(imageObj, dataSet, parsePixelData(dataSet.byteArray.buffer.slice(frameOffset, frameOffset + pixelsPerFrame), dataSet.uint16(Tag.PixelRepresentation), imageObj.bitsStored, imageObj.bitsAllocated, imageObj.isBigEndian));
         if (dataSet.uint16(Tag.BitsAllocated) == 16) return PixelProcessing(imageObj, dataSet, parsePixelData(dataSet.byteArray.buffer.slice(frameOffset, frameOffset + pixelsPerFrame * 2), dataSet.uint16(Tag.PixelRepresentation), imageObj.bitsStored, imageObj.bitsAllocated, imageObj.isBigEndian));
         if (dataSet.uint16(Tag.BitsAllocated) == 32) {
             if (dataSet.uint16(Tag.PixelRepresentation) == 1) return PixelProcessing(imageObj, dataSet, new Int32Array(dataSet.byteArray.buffer.slice(frameOffset, frameOffset + pixelsPerFrame * 4)));

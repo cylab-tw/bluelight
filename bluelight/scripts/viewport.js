@@ -224,7 +224,7 @@ class BlueLightViewPort {
             }
         }
 
-        this.refleshScrollBar();
+        this.refreshScrollBar();
         //labelLT.innerHTML += "" + DicomTags.LT.name[i] + " " + htmlEntities(image.data.string("x" + DicomTags.LT.tag[i])) + "<br/>";
     }
 
@@ -251,8 +251,8 @@ class BlueLightViewPort {
             if (this.framesNumber < 0) this.framesNumber = 0;
             else if (this.framesNumber >= this.content.image.NumberOfFrames) this.framesNumber = this.content.image.NumberOfFrames - 1;
             setSeriesCount(this.index);
-            refleshCanvas(this);
-            this.refleshScrollBar();
+            refreshCanvas(this);
+            this.refreshScrollBar();
         }
     }
 
@@ -284,8 +284,8 @@ class BlueLightViewPort {
             if (this.framesNumber == -1) this.framesNumber = this.content.image.NumberOfFrames - 1;
             else if (this.framesNumber >= this.content.image.NumberOfFrames) this.framesNumber = 0;
             setSeriesCount(this.index);
-            refleshCanvas(this);
-            this.refleshScrollBar();
+            refreshCanvas(this);
+            this.refreshScrollBar();
         }
     }
 
@@ -325,7 +325,7 @@ class BlueLightViewPort {
         this.loadImgBySop(this.Sop);
     }
 
-    refleshScrollBar() {
+    refreshScrollBar() {
         var element = this;
         if (element.tags.NumberOfFrames && element.tags.NumberOfFrames > 1 && element.framesNumber != undefined && element.framesNumber != null) {
             element.ScrollBar.setTotal(parseInt(element.tags.NumberOfFrames));
@@ -481,14 +481,14 @@ function renderPixelData2Cnavas(image, pixelData, canvas, info = {}) {
     //預先填充不透明度為255
     let Uint32Data = new Uint32Array(imgData.data.buffer).fill(0xFF000000);
 
-    var windowCenter = info.windowCenter ? info.windowCenter : image.windowCenter;
-    var windowWidth  = info.windowWidth  ? info.windowWidth  : image.windowWidth;
+    var windowCenter = info.windowCenter ?? image.windowCenter;
+    var windowWidth  = info.windowWidth ?? image.windowWidth;
     var high = windowCenter + (windowWidth / 2);
     var low  = windowCenter - (windowWidth / 2);
     var intercept = image.intercept;
     var slope     = image.slope;
-    if (CheckNull(intercept)) intercept = 0;
-    if (CheckNull(slope))     slope     = 1;
+    if (intercept == null) intercept = 0;
+    if (slope == null)     slope     = 1;
 
     //未最佳化之版本
     /*if (image.color == true) {
@@ -582,12 +582,12 @@ function renderPixelData2Cnavas(image, pixelData, canvas, info = {}) {
     ctx.restore();
 }
 
-function refleshAllCanvas() {
+function refreshAllCanvas() {
     for (var z = 0; z < Viewport_Total; z++)
-        refleshCanvas(GetViewport(z));
+        refreshCanvas(GetViewport(z));
 }
 
-function refleshCanvas(viewport) {
+function refreshCanvas(viewport) {
     var canvas = viewport.canvas;
     var image = viewport.content.image, pixelData;
     if (!viewport.Sop) return;

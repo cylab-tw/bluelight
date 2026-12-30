@@ -544,7 +544,7 @@ function DcmLoader(image, viewport) {
         //需要setimage到element
         createDicomTagsList2Viewport(viewport);
 
-        refleshCanvas(viewport);
+        refreshCanvas(viewport);
 
         //StudyUID:x0020000d,Series UID:x0020000e,SOP UID:x00080018,
         //Instance Number:x00200013,影像檔編碼資料:imageId,PatientId:x00100020
@@ -555,8 +555,8 @@ function DcmLoader(image, viewport) {
         // showTheImage(originelement, image, 'origin', null, viewportNum);
 
         //紀錄Window Level
-        if (!viewport.windowCenter) viewport.windowCenter = image.windowCenter;
-        if (!viewport.windowWidth) viewport.windowWidth = image.windowWidth;
+        if (viewport.windowCenter == null) viewport.windowCenter = image.windowCenter;
+        if (viewport.windowWidth  == null) viewport.windowWidth  = image.windowWidth;
 
         //顯示資訊到label
         setSeriesCount(viewport.index);
@@ -574,10 +574,10 @@ function DcmLoader(image, viewport) {
         MarkCanvas.style.transform = MainCanvas.style.transform;
 
         //隱藏Table
-        displayMark(viewport.index, firstLoad = true);//BlueLight2//
+        displayMark(viewport.index, true);//BlueLight2//
         displayRuler(viewport.index);
 
-        viewport.refleshScrollBar();
+        viewport.refreshScrollBar();
         refleshGUI();
     } catch (ex) {
         ErrorMessage.pushErrorMessage(510, viewport.sop, viewport.series, viewport.study);
@@ -1324,6 +1324,7 @@ function createDicomTagsList2Viewport(viewport) {
             } else {
                 var name = ("" + el1.name).toLowerCase();
                 if (!viewport.content.image[name]) {
+                    var image = viewport.content.image;
                     if (el1.vr == 'US') {
                         viewport.DicomTagsList.push([tag, el1.name, viewport.content.image.data.uint16(el)]);
                         viewport.DicomTagsList[el1.name] = image.data.uint16(el);

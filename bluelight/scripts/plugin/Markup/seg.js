@@ -130,7 +130,7 @@ endsolid name`
             });
         }
     }
-    segList = soryByKey(segList, "PositionZ");
+    segList = sortByKey(segList, "PositionZ");
     var height = GetViewport().height, width = GetViewport().width;
 
     if (segList.length <= 1) return;
@@ -150,7 +150,7 @@ endsolid name`
             }
 
             //將距離由小到大排序
-            dists = soryByKey(dists, "dist");
+            dists = sortByKey(dists, "dist");
             if (dists[0] * 2 > parseInt(getByid("SegBrushSizeText").value) ** 2) continue;
             if (dists[1] * 2 > parseInt(getByid("SegBrushSizeText").value) ** 2) continue;
             if ((pointlist2[dists[0]['index']][0] - pointlist2[dists[1]['index']][0]) ** 2 + (pointlist2[dists[0]['index']][1] - pointlist2[dists[1]['index']][1]) ** 2 > parseInt(getByid("SegBrushSizeText").value) ** 2) continue;

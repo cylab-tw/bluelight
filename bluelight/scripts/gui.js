@@ -109,7 +109,7 @@ function setImageObjToLeft(Sop) {
 class LeftLayout {
     constructor() { }
 
-    findPatienID(PatientId) {
+    findPatientID(PatientId) {
         for (var Patient_div of getClass("OutLeftImg")) {
             if (Patient_div.PatientId == PatientId) return Patient_div;
         }
@@ -156,7 +156,7 @@ class LeftLayout {
         var Patient_div = createElem("DIV", null, "OutLeftImg");
         //Patient_div.id = "OutLeftImg" + patientID;
         Patient_div.PatientId = patientID;
-        if (!this.findPatienID(patientID)) pic.appendChild(Patient_div);
+        if (!this.findPatientID(patientID)) pic.appendChild(Patient_div);
         else {
             for (var elem of getClass("OutLeftImg"))
                 if (elem.PatientId == patientID) Patient_div = elem;

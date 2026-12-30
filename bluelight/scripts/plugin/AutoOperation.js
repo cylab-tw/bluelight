@@ -25,11 +25,11 @@ function initAutoOperation() {
         //P,L or A,R
         if (element.Sop.Image.data.string(Tag.PatientOrientation)[0] == 'P' && element.Sop.Image.data.string(Tag.ImageLaterality) == "L") {
             element.HorizontalFlip = true;
-            refleshCanvas(element);
+            refreshCanvas(element);
         }
         if (element.Sop.Image.data.string(Tag.PatientOrientation)[0] == 'A' && element.Sop.Image.data.string(Tag.ImageLaterality) == "R") {
             element.HorizontalFlip = true;
-            refleshCanvas(element);
+            refreshCanvas(element);
         }
     }
     VIEWPORT.loadViewportList.push('AutoOperation');

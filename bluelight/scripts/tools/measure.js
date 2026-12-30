@@ -64,6 +64,7 @@ class MeasureTool extends ToolEvt {
         Mark_previous_choose = null;
     }
     onTouchStart(e, e2) {
+        let angle2point = rotateCalculation(e, true);
         MarkCollider.detect(rotateCalculation(e, true)[0], rotateCalculation(e, true)[1], "MeasureRuler");
         if (!MarkCollider.selected) {
             var MeasureMark = new BlueLightMark();
@@ -145,11 +146,11 @@ function drawMeasureRuler(obj) {
 
         if (Mark.pointArray[0] && Mark.pointArray[1]) {
             if (viewport.PixelSpacing) {
-                var value = parseInt(getDistance(Mark.pointArray[0].x * viewport.PixelSpacing[0] - Mark.pointArray[1].x * viewport.PixelSpacing[0], Mark.pointArray[0].y * viewport.PixelSpacing[1] - Mark.pointArray[1].y * viewport.PixelSpacing[1]));
-                viewport.drawText(ctx, viewport, Mark.lastMark, value + "mm", 22, "#FF0000", alpha = 1.0);
+                var value = parseInt(getDistance(Mark.pointArray[0].x * viewport.PixelSpacing[1] - Mark.pointArray[1].x * viewport.PixelSpacing[1], Mark.pointArray[0].y * viewport.PixelSpacing[0] - Mark.pointArray[1].y * viewport.PixelSpacing[0]));
+                viewport.drawText(ctx, viewport, Mark.lastMark, value + "mm", 22, "#FF0000", 1.0);
             } else {
                 var value = parseInt(getDistance(Mark.pointArray[0].x - Mark.pointArray[1].x, Mark.pointArray[0].y - Mark.pointArray[1].y));
-                viewport.drawText(ctx, viewport, Mark.lastMark, value + "px", 22, "#FF0000", alpha = 1.0);
+                viewport.drawText(ctx, viewport, Mark.lastMark, value + "px", 22, "#FF0000", 1.0);
             }
         }
     } catch (ex) { console.log(ex) }

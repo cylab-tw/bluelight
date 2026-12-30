@@ -335,8 +335,8 @@ let BlueLightTouchmove = function (E) {
 
     if (rightTouchDown == true && e2) {
         //紀錄雙指距變化
-        windowTouchDistDiffX = Math.abs(GetmouseX(e2) - GetmouseX(e)) - Math.abs(windowMouseX - windowMouseXF2);
-        windowTouchDistDiffY = Math.abs(GetmouseY(e2) - GetmouseY(e)) - Math.abs(windowMouseY - windowMouseY2);
+        windowTouchDistX  = Math.abs(GetmouseX(e2) - GetmouseX(e)) - Math.abs(windowMouseX - windowMouseX2);
+        windowTouchDistY  = Math.abs(GetmouseY(e2) - GetmouseY(e)) - Math.abs(windowMouseY - windowMouseY2);
     }
 
     [windowMouseX, windowMouseY] = GetmouseXY(e);

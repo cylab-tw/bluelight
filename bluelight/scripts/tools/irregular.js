@@ -263,7 +263,7 @@ function drawIrregularRuler(obj) {
                 value = parseInt(Mark.PixelNumber) + "px²";
             }
 
-            viewport.drawText(ctx, viewport, Mark.lastMark, value, 22, "#FF0000", alpha = 1.0);
+            viewport.drawText(ctx, viewport, Mark.lastMark, value, 22, "#FF0000", 1.0);
         }
     } catch (ex) { }
 }
@@ -276,7 +276,7 @@ function drawTextAnnotatoin(obj) {
 
     var ctx = canvas.getContext("2d"), color = null;
     try {
-        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.pointArray[0], Mark.Text, 22, "#FF0000", alpha = 1.0);
+        if (Mark.Text) viewport.drawText(ctx, viewport, Mark.pointArray[0], Mark.Text, 22, "#FF0000", 1.0);
         if (toolEvt.constructor.name == "EraseTool" || toolEvt.constructor.name == "TextAnnotationTool") viewport.fillCircle(ctx, viewport, Mark.pointArray[0], 3, "#00FF00", 1.0);
     } catch (ex) { }
 }

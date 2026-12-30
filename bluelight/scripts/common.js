@@ -30,7 +30,7 @@ function displayRuler(viewportNum = viewportNumber) {
         var x1 = 0, y1 = 0;
 
         tempctx.beginPath();
-        var PixelSpacingX = 1.0 / viewport.PixelSpacing[0];
+        var PixelSpacingX = 1.0 / viewport.PixelSpacing[1];
         if (PixelSpacingX) {
             tempctx.moveTo(0 + (offsetWidth / 2) - (50 * PixelSpacingX) * (viewport.scale), 10 + 10);
             tempctx.lineTo((90 * PixelSpacingX) * (viewport.scale) + (offsetWidth / 2) - (40 * PixelSpacingX) * (viewport.scale), 10 + 10);
@@ -83,7 +83,7 @@ function displayRuler2(viewportNum = viewportNumber) {
         tempctx.beginPath();
         var x1 = 0, y1 = 0;
 
-        var PixelSpacingY = 1.0 / viewport.PixelSpacing[1];
+        var PixelSpacingY = 1.0 / viewport.PixelSpacing[0];
         if (PixelSpacingY) {
             tempctx.font = "12px Arial";
             tempctx.fillText("100 mm", 0, -5 + (offsetHeight / 2) - (50 * PixelSpacingY) * (viewport.scale))
@@ -158,10 +158,10 @@ function resetAndLoadImg() {
 
 function refleshViewport() {
     if (openLink == true) {
-        refleshAllCanvas()
+        refreshAllCanvas()
         displayAllMark();
     } else {
-        refleshCanvas(GetViewport());
+        refreshCanvas(GetViewport());
         displayMark();
     }
 }

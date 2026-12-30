@@ -126,17 +126,17 @@ function drawMeasureVHS(obj) {
         // T4
         if (Mark.pointArray.length >= 2) {
             viewport.drawLine(ctx, viewport, Mark.pointArray[0], Mark.pointArray[1], "#ff9022", 1.0);
-            viewport.drawText(ctx, viewport, Mark.pointArray[1], "T4:" + ((Mark.pointArray[0].x - Mark.pointArray[1].x) ** 2 + (Mark.pointArray[0].y - Mark.pointArray[1].y) ** 2).toFixed(2), 22, "#ff9022", alpha = 1.0);
+            viewport.drawText(ctx, viewport, Mark.pointArray[1], "T4:" + ((Mark.pointArray[0].x - Mark.pointArray[1].x) ** 2 + (Mark.pointArray[0].y - Mark.pointArray[1].y) ** 2).toFixed(2), 22, "#ff9022", 1.0);
         }
         // L
         if (Mark.pointArray.length >= 4) {
             viewport.drawLine(ctx, viewport, Mark.pointArray[2], Mark.pointArray[3], "#ff9022", 1.0);
-            viewport.drawText(ctx, viewport, Mark.pointArray[3], "L:" + ((Mark.pointArray[2].x - Mark.pointArray[3].x) ** 2 + (Mark.pointArray[2].y - Mark.pointArray[3].y) ** 2).toFixed(2), 22, "#ff9022", alpha = 1.0);
+            viewport.drawText(ctx, viewport, Mark.pointArray[3], "L:" + ((Mark.pointArray[2].x - Mark.pointArray[3].x) ** 2 + (Mark.pointArray[2].y - Mark.pointArray[3].y) ** 2).toFixed(2), 22, "#ff9022", 1.0);
         }
         // S
         if (Mark.pointArray.length >= 6) {
             viewport.drawLine(ctx, viewport, Mark.pointArray[4], Mark.pointArray[5], "#3822ff", 1.0);
-            viewport.drawText(ctx, viewport, Mark.pointArray[5], "S:" + ((Mark.pointArray[4].x - Mark.pointArray[5].x) ** 2 + (Mark.pointArray[4].y - Mark.pointArray[5].y) ** 2).toFixed(2), 22, "#3822ff", alpha = 1.0);
+            viewport.drawText(ctx, viewport, Mark.pointArray[5], "S:" + ((Mark.pointArray[4].x - Mark.pointArray[5].x) ** 2 + (Mark.pointArray[4].y - Mark.pointArray[5].y) ** 2).toFixed(2), 22, "#3822ff", 1.0);
         }
         // VHS = L / T4 + S / T4 
         if (Mark.pointArray.length >= 6) {
@@ -144,7 +144,7 @@ function drawMeasureVHS(obj) {
             var L = ((Mark.pointArray[2].x - Mark.pointArray[3].x) ** 2 + (Mark.pointArray[2].y - Mark.pointArray[3].y) ** 2);
             var S = ((Mark.pointArray[4].x - Mark.pointArray[5].x) ** 2 + (Mark.pointArray[4].y - Mark.pointArray[5].y) ** 2);
             var VHS = L / T4 + S / T4;
-            viewport.drawText(ctx, viewport, Mark.pointArray[0], "VHS:" + VHS.toFixed(2), 22, "#FFFFFF", alpha = 1.0);
+            viewport.drawText(ctx, viewport, Mark.pointArray[0], "VHS:" + VHS.toFixed(2), 22, "#FFFFFF", 1.0);
         }
     } catch (ex) { console.log(ex) }
 }

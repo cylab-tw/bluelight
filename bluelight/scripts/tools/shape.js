@@ -218,7 +218,7 @@ function drawMeasureRect(obj) {
             var maxY = pointArray[0].y > pointArray[1].y ? pointArray[0].y : pointArray[1].y;
             var point = new Point2D(maxX - (value.length * (size / 2) + size), maxY - (size / 4));
             for (var t = 0; t < 5; t++)
-                viewport.drawText(ctx, viewport, point, value, size, "#FF0000", alpha = 1.0, [{ shadowBlur: 7 }, { shadowColor: "white" }]);
+                viewport.drawText(ctx, viewport, point, value, size, "#FF0000", 1.0, [{ shadowBlur: 7 }, { shadowColor: "white" }]);
         }
 
     } catch (ex) { console.log(ex) }
@@ -249,7 +249,7 @@ function drawMeasureCIRCLE(obj) {
 
         var point = new Point2D(pointArray[0].x - (value.length * (size / 4)), pointArray[0].y - 10);
         for (var t = 0; t < 5; t++)
-            viewport.drawText(ctx, viewport, point, value, size, "#FF0000", alpha = 1.0, [{ shadowBlur: 7 }, { shadowColor: "white" }]);
+            viewport.drawText(ctx, viewport, point, value, size, "#FF0000", 1.0, [{ shadowBlur: 7 }, { shadowColor: "white" }]);
 
     } catch (ex) { console.log(ex) }
 }
