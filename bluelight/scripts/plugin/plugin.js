@@ -30,11 +30,10 @@ onloadFunction.push(
             if (request.readyState != 4)  { return; }
             var responseJson = JSON.parse(request.responseText);
             var plugins = responseJson["plugin"];
-            plugins = plugins.sort((a, b) => a.value - b.value);
             for (var i = 0; i < plugins.length; i++) {
                 const plugin = plugins[i];
-                var str_disableCatch = plugin.disableCatch == "true" ? "?" + parseInt(Math.random() * 9999) : "";
-                sleep(150 * (i + 1)).then(() => { PLUGIN.loadScript(plugin.path + str_disableCatch, plugin.name, plugin.scriptType); })
+                var str_disableCache  = plugin.disableCache  == true ? "?" + parseInt(Math.random() * 9999) : "";
+                sleep(150 * (i + 1)).then(() => { PLUGIN.loadScript(plugin.path + str_disableCache , plugin.name, plugin.scriptType); })
             }
         }
         /*PLUGIN.loadScript("../scripts/plugin/mpr.js", "MPR");

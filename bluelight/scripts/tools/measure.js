@@ -31,7 +31,7 @@ class MeasureTool extends ToolEvt {
         displayAllMark();
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (MouseDownCheck) {
             MeasureTool.Measure_Point2 = angle2point;
@@ -85,7 +85,7 @@ class MeasureTool extends ToolEvt {
         displayAllMark();
     }
     onTouchMove(e, e2) {
-        if (rightTouchDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightTouchDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (TouchDownCheck) {
             MeasureTool.Measure_Point2 = angle2point;
@@ -106,7 +106,6 @@ class MeasureTool extends ToolEvt {
         }
         displayAllMark();
 
-        if (rightMouseDown == true) displayMark();
         if (openLink) displayAllRuler();
     }
     onKeyDown(KeyboardKeys) {
@@ -128,8 +127,7 @@ function measure() {
 
 function drawMeasureRuler(obj) {
     try {
-        var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
-        if (!Mark) return;
+        var { canvas, Mark, viewport } = obj;
         if (!Mark || Mark.type != "MeasureRuler" || Mark.pointArray.length < 2) return;
         var ctx = canvas.getContext("2d");
 

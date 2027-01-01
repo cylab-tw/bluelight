@@ -70,16 +70,11 @@ function refleshGUI() {
     }
     if (GetViewport().Sop) leftLayout.setAccent(GetViewport().Sop.parent.SeriesInstanceUID);
 
-    if (viewport.invert) getByid("color_invert").classList.add("activeImg");
-    else getByid("color_invert").classList.remove("activeImg");
-    if (viewport.HorizontalFlip) getByid("horizontal_flip").classList.add("activeImg");
-    else getByid("horizontal_flip").classList.remove("activeImg");
-    if (viewport.VerticalFlip) getByid("vertical_flip").classList.add("activeImg");
-    else getByid("vertical_flip").classList.remove("activeImg");
-    if (viewport.rotate != 0) getByid("MouseRotate").classList.add("activeImg");
-    else getByid("MouseRotate").classList.remove("activeImg");
-    if (viewport.KO == true) getByid("OnlyShowKOImg").classList.add("activeImg");
-    else getByid("OnlyShowKOImg").classList.remove("activeImg");
+    getByid("color_invert")   .classList.toggle("activeImg", !!viewport.invert);
+    getByid("horizontal_flip").classList.toggle("activeImg", !!viewport.HorizontalFlip);
+    getByid("vertical_flip")  .classList.toggle("activeImg", !!viewport.VerticalFlip);
+    getByid("MouseRotate")    .classList.toggle("activeImg", viewport.rotate != 0);
+    getByid("OnlyShowKOImg")  .classList.toggle("activeImg", viewport.KO == true);
 }
 
 class BlueLightPage {
@@ -110,23 +105,20 @@ class LeftLayout {
     constructor() { }
 
     findPatientID(PatientId) {
-        for (var Patient_div of getClass("OutLeftImg")) {
+        for (var Patient_div of getClass("OutLeftImg"))
             if (Patient_div.PatientId == PatientId) return Patient_div;
-        }
         return null;
     }
 
     findSeries(series) {
-        for (var series_div of getClass("LeftImgAndMark")) {
+        for (var series_div of getClass("LeftImgAndMark"))
             if (series_div.series == series) return series_div;
-        }
         return null;
     }
 
     findSop(sop) {
-        for (var series_div of getClass("LeftImgAndMark")) {
+        for (var series_div of getClass("LeftImgAndMark"))
             if (series_div.sop == sop) return series_div;
-        }
         return null;
     }
 
@@ -180,8 +172,8 @@ class LeftLayout {
             PictureOnclick(this.QRLevel);
         };
 
-        ImgDiv.ondrag = function () {
-            event.preventDefault();
+        ImgDiv.ondrag = function (e) {
+            e.preventDefault();
             dragged = this;
         }
 
@@ -442,19 +434,15 @@ function SetTable(row0, col0) {
     if (GridMode == "fullcol") {
         GetViewport(0).div.style.height = `calc(${100 / 1}% - ${bordersize * 2}px)`;
         for (var r = 1; r < row; r++) {
-            for (var c = 0; c < col; c++) {
-                GetViewport(r * col + 0).div.style.display = "none";
-                GetViewport(r * col + 0).enable = false;
-            }
+            GetViewport(r * col + 0).div.style.display = "none";
+            GetViewport(r * col + 0).enable = false;
         }
     }
     else if (GridMode == "fullrow") {
         GetViewport(0).div.style.width = `calc(${100 / 1}% - ${bordersize * 2}px)`;
-        for (var r = 0; r < row; r++) {
-            for (var c = 1; c < col; c++) {
-                GetViewport(0 * col + c).div.style.display = "none";
-                GetViewport(0 * col + c).enable = false;
-            }
+        for (var c = 1; c < col; c++) {
+            GetViewport(0 * col + c).div.style.display = "none";
+            GetViewport(0 * col + c).enable = false;
         }
     }
 

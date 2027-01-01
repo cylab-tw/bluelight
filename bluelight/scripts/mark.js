@@ -427,7 +427,7 @@ function drawShutter(canvas, Mark, viewport) {
 function drawPS(canvas, Mark, viewport) {
     if (typeof Mark.ImageHorizontalFlip === "boolean") 
         viewport.HorizontalFlip = Mark.ImageHorizontalFlip;
-    
+
     if (Mark.ImageRotation > 0) {
         viewport.rotate = parseInt(Mark.ImageRotation);
         setTransform();
@@ -558,7 +558,6 @@ function drawTextAnnotationEntity(canvas, mark, viewport) {
     if (mark.parent.color) ctx.strokeStyle = ctx.fillStyle = "" + mark.parent.color;
     setMarkColor(ctx, mark.parent.color);
 
-    var theta = 30;
     ctx.moveTo(parseInt(mark.markX[0]), parseInt(mark.markY[0]));
     ctx.lineTo(parseInt(mark.markX[1]), parseInt(mark.markY[1]));
     ctx.stroke();
@@ -686,7 +685,7 @@ function drawCrossReferenceLines() {
     function avgDiff(a, b) { return a.reduce((sum, val, i) => sum + Math.abs(val - b[i]), 0) / a.length; }
 
     var viewport = GetViewport();
-    if (!viewport.content || !viewport.content.image || !viewport.content.image.Orientation) return;
+    if (!viewport.content?.image?.Orientation) return;
 
     for (var z = 0; z < Viewport_Total; z++) {
         var viewport_ = GetViewport(z);
@@ -758,7 +757,7 @@ function displayMark(viewportNum = viewportNumber, firstLoad = false) {
     }
 
     for (var Mark of patientMark_enable) {
-        if (Mark.type == "XML_mark")             drawXML_mark(MarkCanvas, Mark, Mark.showName);
+        if      (Mark.type == "XML_mark")        drawXML_mark(MarkCanvas, Mark, Mark.showName);
         else if (Mark.type == "TEXT")            drawTEXT(MarkCanvas, Mark, viewport);
         else if (Mark.type == "POLYLINE")        drawPOLYLINE(MarkCanvas, Mark, viewport);
         else if (Mark.type == "INTERPOLATED")    drawINTERPOLATED(MarkCanvas, Mark, viewport);
@@ -771,7 +770,7 @@ function displayMark(viewportNum = viewportNumber, firstLoad = false) {
     for (var Mark of patientMark_enable) {
         for (var mark of Mark.mark) {
             mark.parent = Mark;
-            if (mark.type == "TwoDimensionPolyline")        drawTwoDimensionPolyline(MarkCanvas, mark, viewport);
+            if      (mark.type == "TwoDimensionPolyline")   drawTwoDimensionPolyline(MarkCanvas, mark, viewport);
             else if (mark.type == "TwoDimensionMultiPoint") drawTwoDimensionMultiPoint(MarkCanvas, mark, viewport);
             else if (mark.type == "TwoDimensionEllipse")    drawTwoDimensionEllipse(MarkCanvas, mark, viewport);
             else if (mark.type == "TextAnnotationEntity")   drawTextAnnotationEntity(MarkCanvas, mark, viewport);

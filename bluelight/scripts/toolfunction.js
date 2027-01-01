@@ -85,7 +85,7 @@ function getCurrPoint(e) {
     if (!canvas) return [0, 0];
 
     var currX = parseFloat(parseFloat((e.pageX - canvas.getBoundingClientRect().left - 0)) * (1.0 / GetViewport().scale));
-    var currY = parseFloat(parseFloat((e.pageY - canvas.getBoundingClientRect().top - 0)) * (1.0 / GetViewport().scale));
+    var currY = parseFloat(parseFloat((e.pageY - canvas.getBoundingClientRect().top  - 0)) * (1.0 / GetViewport().scale));
     return [currX, currY];
 }
 
@@ -103,9 +103,9 @@ function getClass(str) {
 
 function createElem(tagName = 'div', Id = null, className = null, innerText = null) {
     var elem = document.createElement(tagName);
-    if (Id) elem.id = Id;
-    if (className) elem.className = className;
-    if (innerText != null) elem.innerText = innerText;
+    if (Id)                 elem.id        = Id;
+    if (className)          elem.className = className;
+    if (innerText != null)  elem.innerText = innerText;
     return elem;
 }
 
@@ -209,25 +209,19 @@ function SearchUid2Index(sop) {
     for (var i = 0; i < ImageManager.Study.length; i++) {
         for (var j = 0; j < ImageManager.Study[i].Series.length; j++) {
             for (var l = 0; l < ImageManager.Study[i].Series[j].Sop.length; l++) {
-                if (ImageManager.Study[i].Series[j].Sop[l].SOPInstanceUID == sop) {
-                    return [i, j, l]
-                }
+                if (ImageManager.Study[i].Series[j].Sop[l].SOPInstanceUID == sop)
+                    return [i, j, l];
             }
         }
     }
 }
 
 function sortInstance(sop) {
-    let index = SearchUid2Index(sop);
-    let i = index[0],
-        j = index[1],
-        k = index[2];
+    let [i, j, k] = SearchUid2Index(sop);
     if (ImageManager.Study[i].Series[j].Sop[k].SOPInstanceUID == sop) {
-        var list = [];
+        var list = [...ImageManager.Study[i].Series[j].Sop];
         var Onum = parseInt(ImageManager.Study[i].Series[j].Sop[k].Image.InstanceNumber);
-        for (var l = 0; l < ImageManager.Study[i].Series[j].Sop.length; l++) {
-            list.push(ImageManager.Study[i].Series[j].Sop[l]);
-        }
+        
         for (var m = 0; m < list.length; m++) {
             for (var n = 0; n < list.length; n++) {
                 if (parseInt(list[m].Image.InstanceNumber) < parseInt(list[n].Image.InstanceNumber)) {
@@ -235,7 +229,6 @@ function sortInstance(sop) {
                     list[m]     = list[n];
                     list[n]     = tempUID;
                 }
-
             }
         }
         return list;
@@ -262,30 +255,26 @@ function rotateCalculation(e, flip = false) {
     let radians = element.rotate * (Math.PI / 180),
         cos = Math.cos(radians),
         sin = Math.sin(radians),
-        nx = (cos * (currX11 - cx)) + (sin * (currY11 - cy)) + cx,
-        ny = (cos * (currY11 - cy)) - (sin * (currX11 - cx)) + cy;
+        nx  = (cos * (currX11 - cx)) + (sin * (currY11 - cy)) + cx,
+        ny  = (cos * (currY11 - cy)) - (sin * (currX11 - cx)) + cy;
     currX11 = nx;
     currY11 = ny;
     if (flip == true) {
         if (GetViewport().VerticalFlip   == true) currY11 = GetViewport().height - currY11;
-        if (GetViewport().HorizontalFlip == true) currX11 = GetViewport().width - currX11;
+        if (GetViewport().HorizontalFlip == true) currX11 = GetViewport().width  - currX11;
     }
     return [currX11, currY11];
 }
 
 function rotatePoint(point, RotationAngle, RotationPoint) {
-    let cx = RotationPoint[0];
-    let cy = RotationPoint[1];
-    currX  = point[0];
-    currY  = point[1];
+    let [cx, cy]        = RotationPoint;
+    let [currX, currY]  = point;
     let radians = RotationAngle * (Math.PI / 180),
         cos = Math.cos(radians),
         sin = Math.sin(radians),
         nx  = (cos * (currX - cx)) + (sin * (currY - cy)) + cx,
         ny  = (cos * (currY - cy)) - (sin * (currX - cx)) + cy;
-    currX = nx;
-    currY = ny;
-    return [currX, currY];
+    return [nx, ny];
 }
 
 function jump2UpOrEnd(number, choose) {
@@ -294,42 +283,31 @@ function jump2UpOrEnd(number, choose) {
     var max = Number.MIN_VALUE, min = Number.MAX_VALUE;
     for (var l = 0; l < Series.Sop.length; l++) {
         var instance = parseInt(Series.Sop[l].InstanceNumber);
-        if (instance < min) min = instance;
+        if      (instance < min) min = instance;
         else if (instance > max) max = instance;
     }
 
     if (choose == 'up')       number = min;
     else if (choose == 'end') number = max;
-    else {
-        if (number > max) number = max;
-        if (number < min) number = min;
-    }
+    else                      number = Math.max(min, Math.min(max, number));
 
-    for (var l = 0; l < Series.Sop.length; l++) {
-        if (parseInt(Series.Sop[l].InstanceNumber) == number) {
-            GetViewport().loadImgBySop(Series.Sop[l]);
-            break;
-        }
-    }
+    var sop = Series.Sop.find(s => parseInt(s.InstanceNumber) == number);
+    if (sop) GetViewport().loadImgBySop(sop);
 }
 
 function jump2Mark(showName) {
-    for (var n = 0; n < PatientMark.length; n++) {
-        if (PatientMark[n].series == GetViewport().series) {
-            if (PatientMark[n].showName == showName) {
-                if (checkMarkEnabled(GetViewport().series, PatientMark[n]) == 0) continue;
-                else {
-                    GetViewport().loadImgBySop(PatientMark[n].sop);
-                    return;
-                }
-            }
-        }
-    }
+    var viewport = GetViewport();
+    var mark     = PatientMark.find(m =>
+        m.series   == viewport.series &&
+        m.showName == showName        &&
+        checkMarkEnabled(viewport.series, m)
+    );
+    if (mark) viewport.loadImgBySop(mark.sop);
 }
 
 function checkMarkEnabled(seriesUID, Mark) {
     var mark = leftLayout.getCheckboxBySeriesAndHideName(seriesUID, Mark.hideName);
-    if (mark && mark.checked) return 1;
+    if (mark?.checked) return 1;
     else return 0;
 }
 
@@ -373,7 +351,7 @@ function getRotationPoint(Mark, middle) {
 }
 
 function SetGraphicColor(str) {
-    if (str == "#000000")      return "0\\32896\\32896";
+    if      (str == "#000000") return "0\\32896\\32896";
     else if (str == "#0000FF") return "0\\32896\\33153";
     else if (str == "#844200") return "393\\32998\\32947";
     else if (str == "#00FFFF") return "0\\33153\\33153";
@@ -411,11 +389,10 @@ function equal_TOL(a, b, tolerance) {
 }
 
 function GetPixel(angle2point) {
-    if (!GetViewport() || !GetViewport().content || !GetViewport().content.pixelData) return "";
+    if (!GetViewport()?.content?.pixelData) return "";
     var x = parseInt(angle2point[0]);
     var y = parseInt(angle2point[1]);
-    var width  = GetViewport().width;
-    var height = GetViewport().height;
+    var { width, height } = GetViewport();
     if (GetViewport().PixelSpacing) {
         var pixel = GetViewport().content.pixelData[y * width + x];
         if (isNaN(pixel)) return "";
@@ -431,20 +408,14 @@ function GetPixel(angle2point) {
 }
 
 function saveStringToFile(filename, content) {
-    const blob = new Blob([content], { type: 'text/plain' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    const blob    = new Blob([content], { type: 'text/plain' });
+    const link    = createElem('a');
+    link.href     = URL.createObjectURL(blob);
     link.download = filename;
     link.click();
     URL.revokeObjectURL(link.href); // 釋放 URL 物件
 }
 
 function getMarkFromKoStudy(study) {
-    var MarkList = [];
-    for (var M of PatientMark) {
-        if (M.study == study && M.type == "KO") {
-            MarkList.push(M);
-        }
-    }
-    return MarkList;
+    return PatientMark.filter(m => m.study == study && m.type == "KO");
 }

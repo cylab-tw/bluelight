@@ -153,10 +153,9 @@ function create8BitImageData(image) {
     var pixelData = image.getPixelData();
 
     var windowCenter = image.windowCenter, windowWidth = image.windowWidth;
-    var intercept = image.intercept, slope = image.slope;
     var high = windowCenter + (windowWidth / 2), low = windowCenter - (windowWidth / 2);
-    if (CheckNull(intercept)) intercept = 0;
-    if (CheckNull(slope)) slope = 1;
+    var intercept = CheckNull(image.intercept) ? 0 : image.intercept;
+    var slope     = CheckNull(image.slope)     ? 1 : image.slope;
     const multiplication = 255 / ((high - low)) * slope;
     const addition = (- low + intercept) / (high - low) * 255;
 

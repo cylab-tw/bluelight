@@ -212,9 +212,7 @@ getByid("saveTAG_RENAL").onclick = function () {
         };
     }
     let index = SearchUid2Index(GetViewport().sop);
-    let i = index[0],
-        j = index[1],
-        k = index[2];
+    let [i, j, k] = index;
     let sopUID = ImageManager.Study[i].Series[j].Sop[k].SOPInstanceUID;
 
     set_TAG_context_RENAL(index);
@@ -326,9 +324,9 @@ function handleRENALTag_RENAL() {
     let i = index[0],
         j = index[1],
         k = index[2];
-    let sopUID = ImageManager.Study[i].Series[j].Sop[k].SOPInstanceUID;
+    let sopUID    = ImageManager.Study[i].Series[j].Sop[k].SOPInstanceUID;
     let seriesUID = ImageManager.Study[i].Series[j].SeriesInstanceUID;
-    let studyUID = ImageManager.Study[i].StudyInstanceUID;
+    let studyUID  = ImageManager.Study[i].StudyInstanceUID;
 
     // 獲取三個選擇器的值（使用簡化的ID）
     let eSelector = document.getElementById("diseaseSelectorTag_RENALE");

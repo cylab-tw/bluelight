@@ -1,7 +1,7 @@
 
 class ScrollTool extends ToolEvt {
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         if (MouseDownCheck) {
             var nextBool = null;
             if (Math.abs(windowMouseDiffY) < Math.abs(windowMouseDiffX)) {
@@ -45,20 +45,15 @@ function scroll() {
 
 class ScrollBar {
     static selectedScrollBar = -1;
-    static startPointY = -1;
-    static endPointY = -1;
-    static ShowOrHide = true;
+    static ShowOrHide        = true;
 
     constructor(viewport) {
         this.viewport = viewport;
-        this.total = 0;
-        this.index = 0;
-        this.width = 20;
-        this.outerDIV = document.createElement("DIV");
-        this.innerDIV = document.createElement("DIV");
-
-        this.outerDIV.className = "outterScrollBar"
-        this.innerDIV.className = "innerScrollBar"
+        this.total    = 0;
+        this.index    = 0;
+        this.width    = 20;
+        this.outerDIV = createElem("div", null, "outerScrollBar");
+        this.innerDIV = createElem("div", null, "innerScrollBar");
 
         this.outerDIV.appendChild(this.innerDIV);
         this.viewport.appendChild(this.outerDIV);
@@ -70,7 +65,7 @@ class ScrollBar {
         this.innerDIV.ondblclick = (e) => { e.stopPropagation(); };
         this.outerDIV.onmousedown = (e) => {
             e.stopPropagation();
-            var index = this.viewport.viewportNum;
+            var index  = this.viewport.viewportNum;
             var pointY = e.clientY - GetViewport().ScrollBar.outerDIV.getBoundingClientRect().y; //加上偏移
             var targetGap = GetViewport(index).ScrollBar.outerDIV.clientHeight / GetViewport(index).ScrollBar.total; //動多少一格
             var nextFrame = parseInt((pointY + targetGap / 2) / targetGap);
@@ -102,8 +97,8 @@ class ScrollBar {
         this.outerDIV.style.height = "100%";//this.viewport.clientHeight + "px";
         if (this.total <= 1) this.innerDIV.style.height = "0%";//this.viewport.clientHeight + "px";
         else {
-            this.innerDIV.style.height = this.total >= 100 ? "1%" : parseFloat(100 / this.total) + "%";
-            this.innerDIV.style.top = ((((this.index) / this.total) * 100)) + "%";
+            this.innerDIV.style.height = Math.max(1, 100 / this.total) + "%";
+            this.innerDIV.style.top    = this.index / this.total * 100 + "%";
         }
 
         //避免擋到Label
@@ -118,10 +113,6 @@ onloadFunction.push(
             scroll();
             drawBorder(this);
         }
-
-        document.addEventListener("mousedown", (e) => {
-            ScrollBar.startPointY = e.clientY;
-        });
 
         document.addEventListener("mousemove", (e) => {
             var index = ScrollBar.selectedScrollBar;

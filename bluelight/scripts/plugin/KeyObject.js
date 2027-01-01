@@ -33,10 +33,10 @@ VIEWPORT.SelectKeyObejctIcon = function (element, image, viewportNum) {
     else getByid("KOSelectImg").style.filter = "none";
 }
 
-function loadKeyObjecyPlugin() {
+function loadKeyObjectPlugin() {
     loadMarkupPlugin();
     var span = document.createElement("SPAN");
-    span.innerHTML = `<img class="innerimg" alt="KeyObjecy" id="KeyObjecyImg" onmouseover = "onElementOver(this);" onmouseleave = "onElementLeave();" src="../image/icon/lite/b_ko.png" width="50" height="50">;`;
+    span.innerHTML = `<img class="innerimg" alt="KeyObject" id="KeyObjectImg" onmouseover = "onElementOver(this);" onmouseleave = "onElementLeave();" src="../image/icon/lite/b_ko.png" width="50" height="50">;`;
     if (getByid("MarkupDIv").childNodes.length > 0) getByid("MarkupDIv").appendChild(document.createElement("BR"));
     getByid("MarkupDIv").appendChild(span);
 
@@ -132,7 +132,7 @@ function loadKeyObjecyPlugin() {
         }
     }
 
-    getByid("KeyObjecyImg").onclick = function () {
+    getByid("KeyObjectImg").onclick = function () {
         getByid("MarkupDIv").style.display = "none";
         getByid("exitKO").style.display = "";
         getByid("saveKO").style.display = "";
@@ -215,7 +215,7 @@ function loadKeyObjecyPlugin() {
     }
     img.style.display = "none";
 }
-loadKeyObjecyPlugin();
+loadKeyObjectPlugin();
 
 function generateKOS(studyInfo, referencedImages, description) {
 

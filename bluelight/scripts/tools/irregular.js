@@ -27,7 +27,7 @@ class MeasureIrregularTool extends ToolEvt {
         displayAllMark();
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (MeasureIrregular_now_choose && MeasureIrregular_now_choose.dcm.type == "IrregularRuler") {
             if (!MeasureIrregular_now_choose.origin_point)
@@ -78,7 +78,7 @@ class TextAnnotationTool extends ToolEvt {
         if (MeasureIrregular_now_choose) return;
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (MeasureIrregular_now_choose && MeasureIrregular_now_choose.dcm.type == "TextAnnotation") {
             if (!MeasureIrregular_now_choose.origin_point)
@@ -145,7 +145,7 @@ class ArrowRulerTool extends ToolEvt {
         }
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (MeasureIrregular_now_choose && MeasureIrregular_now_choose.dcm.type == "ArrowRuler") {
             if (!MeasureIrregular_now_choose.origin_point)
@@ -243,13 +243,12 @@ const shoelaceFormula = (vertices) => {
 };
 
 function drawIrregularRuler(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
-    if (!Mark) return;
+    var { canvas, Mark, viewport } = obj;
     if (!Mark || Mark.type != "IrregularRuler" || Mark.pointArray.length < 2) return;
 
     var ctx = canvas.getContext("2d"), color = null;
     try {
-        if (Mark.color && getByid("AutoColorSelect") && getByid("AutoColorSelect").selected) color = Mark.color;
+        if (Mark.color && getByid("AutoColorSelect")?.selected) color = Mark.color;
         viewport.drawClosedInterval(ctx, viewport, Mark.pointArray, [color, color], [1.0, 0.3]);
         if (toolEvt.constructor.name == "EraseTool" || toolEvt.constructor.name == "MeasureIrregularTool") viewport.fillCircle(ctx, viewport, Mark.pointArray[0], 3, "#FF0000", 1.0);
     } catch (ex) { }
@@ -270,11 +269,10 @@ function drawIrregularRuler(obj) {
 PLUGIN.PushMarkList(drawIrregularRuler);
 
 function drawTextAnnotatoin(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
-    if (!Mark) return;
+    var { canvas, Mark, viewport } = obj;
     if (!Mark || Mark.type != "TextAnnotation") return;
 
-    var ctx = canvas.getContext("2d"), color = null;
+    var ctx = canvas.getContext("2d");
     try {
         if (Mark.Text) viewport.drawText(ctx, viewport, Mark.pointArray[0], Mark.Text, 22, "#FF0000", 1.0);
         if (toolEvt.constructor.name == "EraseTool" || toolEvt.constructor.name == "TextAnnotationTool") viewport.fillCircle(ctx, viewport, Mark.pointArray[0], 3, "#00FF00", 1.0);
@@ -284,8 +282,7 @@ PLUGIN.PushMarkList(drawTextAnnotatoin);
 
 function drawArrowRuler(obj) {
     try {
-        var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
-        if (!Mark) return;
+        var { canvas, Mark, viewport } = obj;
         if (!Mark || Mark.type != "ArrowRuler" || Mark.pointArray.length < 2) return;
         var ctx = canvas.getContext("2d");
 

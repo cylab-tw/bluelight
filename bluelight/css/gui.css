@@ -102,8 +102,8 @@ html {
 }
 
 .page {
-  width: calc(100% - var(--leftImagePadding) - var(--bordersize) * 1 - var(--leftScrollSize)*var(--ishaveLeftScroll));
-  left: calc(var(--leftImagePadding) + var(--bordersize) * 1 + var(--leftScrollSize)*var(--ishaveLeftScroll));
+  width: calc(100% - var(--leftImagePadding) - var(--bordersize) - var(--leftScrollSize)*var(--ishaveLeftScroll));
+  left: calc(var(--leftImagePadding) + var(--bordersize) + var(--leftScrollSize)*var(--ishaveLeftScroll));
   height: 100%;
   position: relative;
   overflow: hidden;
@@ -115,6 +115,10 @@ html {
   width: calc(var(--leftImagePadding) + var(--leftScrollSize)*var(--ishaveLeftScroll));
   height: 100%;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  z-index: 9;
 }
 
 select,
@@ -128,13 +132,22 @@ input {
   border: 2px solid #555;
 }
 
-button:hover {
+button:hover,
+.img:active:hover ,
+.closeBtn:hover, .img:hover ,
+.cropimg:active:hover ,
+.cropimg:hover ,
+.innerimg:active:hover,
+.innerimg:hover,
+#ECGAnnotationImg:hover,
+.KoSelect:hover {
   filter: invert(80%);
 }
 
+
 .img {
   flex: 0 0 4.0%;
-  max-width: calc(min(4.0%, 50px));
+  max-width: min(4.0%, 50px);
   min-width: 35px;
   width: 100%;
   height: 100%;
@@ -149,47 +162,28 @@ button:hover {
   user-select: none;
 }
 
-.img:active:hover {
-  filter: invert(80%);
-}
-
-.closeBtn:hover, .img:hover {
-  filter: invert(80%);
-}
-
 #WindowRevision {
-  max-width: calc(min(4.0%, 38px));
+  max-width: min(4.0%, 38px);
   min-width: 27px;
   width: 100%;
   height: 100%;
 }
 
 #WindowRevisionOption {
-  max-width: calc(min(1.0%, 13px));
+  max-width: min(1.0%, 13px);
   min-width: 9px;
   width: 100%;
   height: 100%;
 }
 
-.cropimg:active:hover {
-  filter: invert(80%);
-}
-
-.cropimg:hover {
-  filter: invert(80%);
-}
-
-.innerimg:active:hover {
-  filter: invert(80%);
-}
-
-.innerimg:hover {
-  filter: invert(80%);
-}
-
 .innerLabel {
-  font-size: calc(0.4rem + 0.1*((5vw)));
+  font-size: calc(0.4rem + 0.5vw);
+  position: absolute;
+  color: white;
+  z-index: 10;
+  -webkit-user-select: none;
 }
+
 
 .DicomCanvas {
   top: 50%;
@@ -207,11 +201,17 @@ button:hover {
 .leftRule {
   top: 50%;
   transform: translateY(-50%);
+  z-index: 30;
+  position: absolute;
+  left: 15px;
 }
 
 .downRule {
   left: 50%;
   transform: translateX(-50%);
+  z-index: 30;
+  position: absolute;
+  bottom: 15px;
 }
 
 .AnnotationSelect,.WindowSelect {
@@ -250,17 +250,9 @@ button:hover {
 
 /*=====*/
 
-#LeftPicture {
-  display: flex;
-  flex-direction: column;
-  position: absolute;
-  z-index: 9;
-}
-
-.filpx {
+.flipx {
   transform: scaleX(-1);
 }
-
 
 /*from script*/
 :root {
@@ -302,22 +294,15 @@ button:hover {
   text-shadow: 0px 0px 10px #fff, 0px 0px 10px #fff, 0px 0px 10px #fff, 0px 0px 10px #fff, 0px 0px 10px #fff, 0px 0px 10px #fff, 0px 0px 10px #fff;
 }
 
-.innerLabel {
-  position: absolute;
-  color: white;
-  z-index: 10;
-  -webkit-user-select: none;
-}
-
 #magnifierDiv{
   z-index:40;position: absolute;pointer-events: none;
 }
 
-.removeRulerWindow {
+.removeRulerWindow,
+#clearviewportWindow {
   width: 40vw;
   height: 40vh;
   position: absolute;
-  /*margin:25vh 0 0 25vw*/
   z-index: 105;
   left: 0;
   right: 0;
@@ -325,8 +310,33 @@ button:hover {
   bottom: 0;
   margin: auto;
   background-color: rgba(30,60,90,0.8);
-  display:flex;
-  justify-content:center;
+  display: flex;
+  justify-content: center;
+}
+
+.removeRulerWindowLabel,
+.clearviewportWindowLabel {
+  color: white;
+  position: absolute;
+  font-size: 24px;
+  user-select: none;
+}
+
+.removeRulerWindowButton,
+.clearviewportWindowButton {
+  position: absolute;
+  top: 50%;
+  left: 75%;
+  transform: scale(1.5);
+}
+
+.removeRulerWindowButton:first-of-type {
+  left: 25%;
+}
+
+.SplitWindowCell{
+  position: absolute;
+  background-color: rgb(105,105,105);
 }
 
 /*
@@ -348,17 +358,6 @@ button:hover {
   text-align: right;
 }
 */
-.leftRule {
-  z-index: 30;
-  position: absolute;
-  left: 15px;
-}
-
-.downRule {
-  z-index: 30;
-  position: absolute;
-  bottom: 15px;
-}
 
 .PDFView, .SRView {
   width: 100%;
@@ -367,7 +366,7 @@ button:hover {
   position: absolute;
 }
 
-.outterScrollBar {
+.outerScrollBar {
   background-color: rgb(241, 241, 241);
   position: absolute;
   top: 0px;
@@ -400,7 +399,6 @@ button:hover {
 }
 
 .DicomTable {
-  border: 2;
   border-collapse: collapse;
   color: #ffffff;
   position: absolute;
@@ -463,35 +461,12 @@ button:hover {
   scale: 3;
 }
 
-#ECGAnnotationImg:hover {
-  filter: invert(80%);
-}
-
 #KoSelectDrawer {
   background-color: rgb(105, 105, 105);
   position: absolute;
   font-size: 14pt;
   left: 50px;
   top: 60px;
-}
-
-.KoSelect:hover {
-  filter: invert(80%);
-}
-
-#clearviewportWindow {
-  width: 40vw;
-  height: 40vh;
-  position: absolute;
-  z-index: 105;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  margin: auto;
-  background-color: rgba(30,60,90,0.8);
-  display: flex;
-  justify-content: center;
 }
 
 .EcgLabel{

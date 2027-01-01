@@ -149,7 +149,7 @@ getByid("saveTAG").onclick = function () {
         }
     }
     let index = SearchUid2Index(GetViewport().sop);
-    let i = index[0], j = index[1], k = index[2];
+    let [i, j, k] = index;
     let sopUID = ImageManager.Study[i].Series[j].Sop[k].SOPInstanceUID;
 
     set_TAG_context(index);

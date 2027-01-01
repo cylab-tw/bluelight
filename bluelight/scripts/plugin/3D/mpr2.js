@@ -250,7 +250,7 @@ function exitMPR2() {
     o3dPixelData2 = [];
     o3dImage = [];
     thicknessList_MPR = [];
-    if (origin_openAnnotation == true || origin_openAnnotation == false) openAnnotation = origin_openAnnotation;
+    if (typeof origin_openAnnotation === "boolean") openAnnotation = origin_openAnnotation;
     displayAnnotation();
     for (var c = 0; c < Viewport_Total; c++) GetViewport(c).canvas.style.display = GetViewportMark(c).style.display = "";
     getByid("MouseOperation").click();
@@ -301,7 +301,7 @@ function initMPR2() {
     var list = sortInstance(sop);
 
     Thickness_MPR = 0;
-    var big = 100000000000000000000000000000;
+    var big = Number.MAX_VALUE;
 
     openRendering = true;
     img2darkByClass("Rendering", !openRendering);
@@ -309,8 +309,7 @@ function initMPR2() {
     thicknessList_MPR = [];
     function loadImageDataForMPR(image, pixelData, pixelData2) {
 
-        var windowWidth = image.windowWidth;
-        var windowCenter = image.windowCenter;
+        var { windowWidth, windowCenter } = image;
         /*if (getByid("o3DAngio").selected == true) {
             windowWidth = 332;
             windowCenter = 287;
@@ -320,11 +319,9 @@ function initMPR2() {
             windowCenter = -538;
         }*/
         var high = windowCenter + (windowWidth / 2);
-        var low = windowCenter - (windowWidth / 2);
-        var intercept = image.intercept;
-        if (CheckNull(intercept)) intercept = 0;
-        var slope = image.slope;
-        if (CheckNull(slope)) slope = 1;
+        var low  = windowCenter - (windowWidth / 2);
+        var intercept = CheckNull(image.intercept) ? 0 : image.intercept;
+        var slope     = CheckNull(image.slope)     ? 1 : image.slope;
 
         var multiplication = 255 / ((high - low)) * slope;
         var addition = (- low + intercept) / (high - low) * 255;

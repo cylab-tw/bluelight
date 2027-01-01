@@ -1,7 +1,7 @@
 
 class WLevelTool extends ToolEvt {
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         if (MouseDownCheck) {
             getByid("WindowCustom").selected = true;
             GetViewport().windowCenter = (parseInt(GetViewport().windowCenter) - (windowMouseDiffY));

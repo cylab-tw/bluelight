@@ -453,9 +453,7 @@ function set_Graphic_context() {
     let temp = ""
     let tail_list = "";
     let index = SearchUid2Index(GetViewport().sop);
-    let i = index[0],
-        j = index[1],
-        k = index[2];
+    let [i, j, k] = index;
     temp = "" + Graphic_Annotation_format;
     for (var n = 0; n < PatientMark.length; n++) {
         if (PatientMark[n].sop == GetViewport().sop) {
@@ -666,7 +664,7 @@ class writeGSPSTool extends ToolEvt {
 
         if (MouseDownCheck == true && getByid("GspsCIRCLE").selected == true) {
             if (!Graphic_now_choose) {
-                var GspsMark = Gsps_previous_choose ? Gsps_previous_choose : new BlueLightMark();
+                var GspsMark = Gsps_previous_choose || new BlueLightMark();
                 if (!Gsps_previous_choose) PatientMark.push(GspsMark);
                 GspsMark.setQRLevels(GetViewport().QRLevels);
                 GspsMark.color = GetGSPSColor();
@@ -745,7 +743,7 @@ class writeGSPSTool extends ToolEvt {
             if (originalPoint_Y > GetViewport().height) originalPoint_Y = GetViewport().height;
             if (!Graphic_now_choose && MouseDownCheck == true) {
 
-                var GspsMark = Gsps_previous_choose ? Gsps_previous_choose : new BlueLightMark();
+                var GspsMark = Gsps_previous_choose || new BlueLightMark();
                 if (!Gsps_previous_choose) PatientMark.push(GspsMark);
                 GspsMark.setQRLevels(GetViewport().QRLevels);
                 //GspsMark.color = GetGraphicColor();//舊時的
@@ -853,7 +851,7 @@ function writegsps() {
 }
 
 function drawPOLYLINE_Write(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
+    var { canvas, Mark, viewport } = obj;
     if (Mark.type != "POLYLINE") return;
     var ctx = canvas.getContext("2d");
     var ArcSize = 3;//控制圓點之大小
@@ -903,7 +901,7 @@ function drawPOLYLINE_Write(obj) {
                     [x2, y2] = rotatePoint([x2, y2], -Mark.RotationAngle, Mark.RotationPoint);
                 }
                 ctx.lineWidth = "" + parseInt(ctx.lineWidth) * 2;
-                var fillStyle = ctx.fillStyle, strokeStyle = ctx.strokeStyle;
+                var { fillStyle, strokeStyle } = ctx;
 
                 if (Graphic_now_choose && Graphic_now_choose.Mark == Mark) ctx.strokeStyle = getRGBFrom0xFF(ctx.strokeStyle, false, true);
                 for (var fil = 0; fil < 2; fil++) {
@@ -950,7 +948,7 @@ PLUGIN.PushMarkList(drawPOLYLINE_Write);
 
 
 function drawCircle_Write(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
+    var { canvas, Mark, viewport } = obj;
     if (Mark.type != "CIRCLE") return;
     var ctx = canvas.getContext("2d");
     var ArcSize = 3;//控制圓點之大小

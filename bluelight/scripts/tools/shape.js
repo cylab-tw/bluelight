@@ -25,7 +25,7 @@ class MeasureRectTool extends ToolEvt {
         displayAllMark();
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (MouseDownCheck && MeasureRect_now_choose) {
             MeasureRect_now_choose.pointArray[MeasureRect_now_choose.order].x = angle2point[0];
@@ -87,7 +87,7 @@ class MeasureCircleTool extends ToolEvt {
         displayAllMark();
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (MouseDownCheck && MeasureCircle_now_choose) {
             //MeasureCircle_now_choose.pointArray[MeasureCircle_now_choose.order].x = angle2point[0];
@@ -187,11 +187,10 @@ function MeasureCircle_pounch(currX, currY) {
 }
 
 function drawMeasureRect(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
-    if (!Mark) return;
+    var { canvas, Mark, viewport } = obj;
     if (!Mark || Mark.type != "MeasureRect" || Mark.pointArray.length < 2) return;
     var ctx = canvas.getContext("2d"), color = null, pointArray = Mark.pointArray, size = 22;
-    if (Mark.color && getByid("AutoColorSelect") && getByid("AutoColorSelect").selected) color = "" + Mark.color;
+    if (Mark.color && getByid("AutoColorSelect")?.selected) color = "" + Mark.color;
 
     try {
         viewport.drawRect(ctx, viewport, pointArray, [color, color], [1.0, 0.3]);
@@ -227,12 +226,11 @@ PLUGIN.PushMarkList(drawMeasureRect);
 
 
 function drawMeasureCIRCLE(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
-    if (!Mark) return;
+    var { canvas, Mark, viewport } = obj;
     if (!Mark || Mark.type != "MeasureCircle" || Mark.pointArray.length < 2) return;
 
     var ctx = canvas.getContext("2d"), color = null, pointArray = Mark.pointArray, size = 22;
-    if (Mark.color && getByid("AutoColorSelect") && getByid("AutoColorSelect").selected) color = "" + Mark.color;
+    if (Mark.color && getByid("AutoColorSelect")?.selected) color = "" + Mark.color;
 
     try {
         var dist = getDistance(Math.abs(pointArray[0].x - pointArray[1].x), Math.abs(pointArray[0].y - pointArray[1].y));

@@ -703,7 +703,7 @@ function readDicomMark(dataSet) {
 }
 
 function loadDicomKO(dataSet) {
-  if (dataSet.elements[Tag.ContentSequence] && Array.isArray(dataSet.elements[Tag.ContentSequence].items)) {
+  if (Array.isArray(dataSet.elements[Tag.ContentSequence]?.items)) {
     var StudyInstanceUID = dataSet.string(Tag.StudyInstanceUID);
     var SeriesDescription = dataSet.string(Tag.SeriesDescription);
     for (var item of dataSet.elements[Tag.ContentSequence].items) {

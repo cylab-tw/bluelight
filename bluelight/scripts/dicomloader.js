@@ -1,9 +1,9 @@
 
 function loadSopFromDataSet(dataSet, type) {
     try {
-        var ErrorStudy = dataSet.string(Tag.StudyInstanceUID);
+        var ErrorStudy  = dataSet.string(Tag.StudyInstanceUID);
         var ErrorSeries = dataSet.string(Tag.SeriesInstanceUID);
-        var ErrorSop = dataSet.string(Tag.SOPInstanceUID);
+        var ErrorSop    = dataSet.string(Tag.SOPInstanceUID);
         if (!ErrorSop || !ErrorSeries || !ErrorStudy) {
             ErrorMessage.pushErrorMessage(410);
             throw "!ErrorSop || !ErrorSeries || !ErrorStudy";
@@ -15,7 +15,7 @@ function loadSopFromDataSet(dataSet, type) {
         var imageObj = getDefaultImageObj(dataSet, type);
         if (type == 'pdf') setPDF(imageObj);
         if (type == 'ecg') setECG(imageObj);
-        if (type == 'sr') imageObj.sr = {/*setSR*/ };
+        if (type == 'sr')  imageObj.sr = {/*setSR*/ };
 
         var Sop = ImageManager.pushStudy(imageObj); //註冊此Image至Viewer
         if (!Sop) return;
@@ -28,48 +28,48 @@ function loadSopFromDataSet(dataSet, type) {
 }
 
 function setPDF(imageObj) {
-    var fileTag = imageObj.data.elements.x00420011;
+    var fileTag      = imageObj.data.elements.x00420011;
     var pdfByteArray = imageObj.data.byteArray.slice(fileTag.dataOffset, fileTag.dataOffset + fileTag.length);
-    var pdfObj = new Blob([pdfByteArray], { type: 'application/pdf' });
-    var pdf = URL.createObjectURL(pdfObj);
+    var pdfObj       = new Blob([pdfByteArray], { type: 'application/pdf' });
+    var pdf          = URL.createObjectURL(pdfObj);
     imageObj.pdf = pdf;
 }
 
 function getDefaultImageObj(dataSet, type) {
     var imageObj = {};
-    imageObj.windowCenter = dataSet.intString(Tag.WindowCenter);
-    imageObj.windowWidth = dataSet.intString(Tag.WindowWidth);
+    imageObj.windowCenter    = dataSet.intString(Tag.WindowCenter);
+    imageObj.windowWidth     = dataSet.intString(Tag.WindowWidth);
+    imageObj.bitsAllocation  = dataSet.int16(Tag.BitsAllocated);
+    imageObj.highBit         = dataSet.int16(Tag.HighBit);
     imageObj.accessionNumber = dataSet.string(Tag.AccessionNumber);
     imageObj.acquisitionTime = dataSet.string(Tag.AcquisitionTime);
-    imageObj.bitsAllocation = dataSet.int16(Tag.BitsAllocated);
-    imageObj.highBit = dataSet.int16(Tag.HighBit);
-    imageObj.InstanceNumber = dataSet.string(Tag.InstanceNumber);
+    imageObj.InstanceNumber  = dataSet.string(Tag.InstanceNumber);
     imageObj.institutionName = dataSet.string(Tag.InstitutionName);
-    imageObj.PatientAge = dataSet.string(Tag.PatientAge);
-    imageObj.PatientID = dataSet.string(Tag.PatientID);
-    imageObj.Modality = dataSet.string(Tag.Modality);
+    imageObj.PatientAge      = dataSet.string(Tag.PatientAge);
+    imageObj.PatientID       = dataSet.string(Tag.PatientID);
+    imageObj.Modality        = dataSet.string(Tag.Modality);
 
-    imageObj.PatientName = dataSet.string(Tag.PatientName);
+    imageObj.PatientName          = dataSet.string(Tag.PatientName);
     imageObj.SpecificCharacterSet = dataSet.string(Tag.SpecificCharacterSet);
     // 不再使用此方法處理亂碼問題，改在顯示時處理
     // if (dataSet.elements[Tag.PatientName]) imageObj.PatientName = (new TextDecoder('utf-8')).decode(new Uint8Array(dataSet.byteArray.buffer, dataSet.elements[Tag.PatientName].dataOffset, dataSet.elements[Tag.PatientName].length));
 
-    imageObj.patientSex = dataSet.string(Tag.PatientSex);
     imageObj.pixelRepresentation = dataSet.int16(Tag.PixelRepresentation);
-    imageObj.bitsStored = dataSet.int16(Tag.BitsStored);
-    imageObj.seriesDescription = dataSet.string(Tag.SeriesDescription);
-    imageObj.seriesNumber = dataSet.string(Tag.SeriesNumber);
-    imageObj.sliceLocation = dataSet.string(Tag.SliceLocation);
-    imageObj.sliceThickness = dataSet.string(Tag.SliceThickness);
-    imageObj.stationName = dataSet.string(Tag.StationName);
-    imageObj.invert = dataSet.string(Tag.PhotometricInterpretation) == "MONOCHROME1" ? true : false;
-    imageObj.color = dataSet.int16(Tag.SamplesPerPixel) === 3;
-    imageObj.NumberOfFrames = dataSet.intString(Tag.NumberOfFrames);
-    imageObj.width = imageObj.columns = dataSet.int16(Tag.Columns);
-    imageObj.height = imageObj.rows = dataSet.int16(Tag.Rows);
-    imageObj.StudyInstanceUID = dataSet.string(Tag.StudyInstanceUID);
-    imageObj.SeriesInstanceUID = dataSet.string(Tag.SeriesInstanceUID);
-    imageObj.SOPInstanceUID = dataSet.string(Tag.SOPInstanceUID);
+    imageObj.bitsStored          = dataSet.int16(Tag.BitsStored);
+    imageObj.patientSex          = dataSet.string(Tag.PatientSex);
+    imageObj.seriesDescription   = dataSet.string(Tag.SeriesDescription);
+    imageObj.seriesNumber        = dataSet.string(Tag.SeriesNumber);
+    imageObj.sliceLocation       = dataSet.string(Tag.SliceLocation);
+    imageObj.sliceThickness      = dataSet.string(Tag.SliceThickness);
+    imageObj.stationName         = dataSet.string(Tag.StationName);
+    imageObj.invert              = dataSet.string(Tag.PhotometricInterpretation) == "MONOCHROME1";
+    imageObj.color               = dataSet.int16(Tag.SamplesPerPixel) === 3;
+    imageObj.NumberOfFrames      = dataSet.intString(Tag.NumberOfFrames);
+    imageObj.width               = imageObj.columns = dataSet.int16(Tag.Columns);
+    imageObj.height              = imageObj.rows    = dataSet.int16(Tag.Rows);
+    imageObj.StudyInstanceUID    = dataSet.string(Tag.StudyInstanceUID);
+    imageObj.SeriesInstanceUID   = dataSet.string(Tag.SeriesInstanceUID);
+    imageObj.SOPInstanceUID      = dataSet.string(Tag.SOPInstanceUID);
     imageObj.PhotometricInterpretation = dataSet.string(Tag.PhotometricInterpretation);
 
     if (dataSet.elements[Tag.GridFrameOffsetVector]) {
@@ -163,9 +163,9 @@ function setPixelDataToImageObj(Sop) {
 
 function getPixelDataFromColorLookupTable(imageObj, dataSet) {
     //RedPaletteColorLookupTableDescriptor
-    var numberOfEntries = dataSet.uint16(Tag.RedPaletteColorLookupTableDescriptor, 0) == 0 ? 65536 : dataSet.uint16(Tag.RedPaletteColorLookupTableDescriptor, 0); //LUT 有幾筆資料（通常是 256、1024 等）
+    var numberOfEntries  = dataSet.uint16(Tag.RedPaletteColorLookupTableDescriptor, 0) == 0 ? 65536 : dataSet.uint16(Tag.RedPaletteColorLookupTableDescriptor, 0); //LUT 有幾筆資料（通常是 256、1024 等）
     var firstMappedIndex = dataSet.uint16(Tag.RedPaletteColorLookupTableDescriptor, 1); //對應的第一個索引值（常為 0）
-    var bitsPerEntry = dataSet.uint16(Tag.RedPaletteColorLookupTableDescriptor, 2); //每筆資料的 bit 數（通常是 8 或 16）
+    var bitsPerEntry     = dataSet.uint16(Tag.RedPaletteColorLookupTableDescriptor, 2); //每筆資料的 bit 數（通常是 8 或 16）
     if (bitsPerEntry <= 8) {
         imageObj.RedLutArray = new Uint8Array(dataSet.byteArray.buffer, dataSet.elements.x00281201.dataOffset, numberOfEntries);
     } else {
@@ -174,9 +174,9 @@ function getPixelDataFromColorLookupTable(imageObj, dataSet) {
     }
 
     //GreenPaletteColorLookupTableDescriptor
-    var numberOfEntries = dataSet.uint16(Tag.GreenPaletteColorLookupTableDescriptor, 0); //LUT 有幾筆資料（通常是 256、1024 等）
+    var numberOfEntries  = dataSet.uint16(Tag.GreenPaletteColorLookupTableDescriptor, 0); //LUT 有幾筆資料（通常是 256、1024 等）
     var firstMappedIndex = dataSet.uint16(Tag.GreenPaletteColorLookupTableDescriptor, 1); //對應的第一個索引值（常為 0）
-    var bitsPerEntry = dataSet.uint16(Tag.GreenPaletteColorLookupTableDescriptor, 2); //每筆資料的 bit 數（通常是 8 或 16）
+    var bitsPerEntry     = dataSet.uint16(Tag.GreenPaletteColorLookupTableDescriptor, 2); //每筆資料的 bit 數（通常是 8 或 16）
     if (bitsPerEntry <= 8) {
         imageObj.GreenLutArray = new Uint8Array(dataSet.byteArray.buffer, dataSet.elements.x00281202.dataOffset, numberOfEntries);
     } else {
@@ -184,9 +184,9 @@ function getPixelDataFromColorLookupTable(imageObj, dataSet) {
         for (var i in imageObj.GreenLutArray) imageObj.GreenLutArray[i] = imageObj.GreenLutArray[i] / 256;
     }
     //BluePaletteColorLookupTableDescriptor
-    var numberOfEntries = dataSet.uint16(Tag.BluePaletteColorLookupTableDescriptor, 0); //LUT 有幾筆資料（通常是 256、1024 等）
+    var numberOfEntries  = dataSet.uint16(Tag.BluePaletteColorLookupTableDescriptor, 0); //LUT 有幾筆資料（通常是 256、1024 等）
     var firstMappedIndex = dataSet.uint16(Tag.BluePaletteColorLookupTableDescriptor, 1); //對應的第一個索引值（常為 0）
-    var bitsPerEntry = dataSet.uint16(Tag.BluePaletteColorLookupTableDescriptor, 2); //每筆資料的 bit 數（通常是 8 或 16）
+    var bitsPerEntry     = dataSet.uint16(Tag.BluePaletteColorLookupTableDescriptor, 2); //每筆資料的 bit 數（通常是 8 或 16）
 
     if (bitsPerEntry <= 8) {
         imageObj.BlueLutArray = new Uint8Array(dataSet.byteArray.buffer, dataSet.elements.x00281203.dataOffset, numberOfEntries);
@@ -230,13 +230,13 @@ function getPixelDataFromDataSet(imageObj, dataSet, frameIndex = 0) {
     }
     function dealAssumingRGB(imageObj, dataSet, pixelData) {
         if (!imageObj.AssumingRGB) return pixelData;
-        var width = imageObj.width, height = imageObj.height;
+        var { width, height } = imageObj;
         // JPEG SOF 元件 ID 為 0/1/2 時會被標成 AssumingRGB
         // 若解碼後長度已等於 W×H×3，表示影像本身正常，不應再做行交錯修正
-        if (pixelData && pixelData.length === width * height * 3) return pixelData;
+        if (pixelData?.length === width * height * 3) return pixelData;
         function discardOddLines(pixelData, width, height) {
             const rowSize = width * 3;
-            const output = new Uint8ClampedArray(Math.ceil(height / 2) * rowSize);
+            const output  = new Uint8ClampedArray(Math.ceil(height / 2) * rowSize);
             for (let y = 0; y < height; y += 2) {
                 const srcIndex = y * rowSize;
                 const dstIndex = (y / 2) * rowSize;
@@ -312,7 +312,7 @@ function getPixelDataFromDataSet(imageObj, dataSet, frameIndex = 0) {
     else if (PXL_Elem.encapsulatedPixelData) {
         var PXL = dataSet.elements.x7fe00010;
         //Basic Offset Table is not empty
-        if (PXL && PXL.basicOffsetTable.length)
+        if (PXL?.basicOffsetTable?.length)
             return PixelProcessing(imageObj, dataSet, decodeImage(imageObj, dataSet.string(Tag.TransferSyntaxUID),
                 dicomParser.readEncapsulatedImageFrame(dataSet, PXL, frameIndex), {
                 usePDFJS: false

@@ -98,9 +98,8 @@ function wadorsLoader(url, onlyload) {
     }
 
     var wadoToken = ConfigLog.WADO.token;
-    for (var to = 0; to < Object.keys(wadoToken).length; to++) {
-        if (wadoToken[Object.keys(wadoToken)[to]] != "")
-            headers[Object.keys(wadoToken)[to]] = wadoToken[Object.keys(wadoToken)[to]];
+    for (const [key, value] of Object.entries(wadoToken)) {
+        if (value != "") headers[key] = value;
     }
 
     fetch(url, { headers })
@@ -120,7 +119,7 @@ function wadorsLoader(url, onlyload) {
                 var dcm_url   = URL.createObjectURL(blob)
 
                 var Sop = loadDicomDataSet(decodedBuf);
-                if (!Sop || !Sop.Image) continue;
+                if (!Sop?.Image) continue;
                 setPixelDataToImageObj(Sop);
                 Sop.Image.url = dcm_url;
                 if (!(onlyload == true)) {
@@ -182,13 +181,7 @@ function stringToUint8Array(str) {
  * @returns {String} boundary
  */
 function identifyBoundary(header) {
-    const parts = header.split("\r\n");
-
-    for (let i = 0; i < parts.length; i++) {
-        if (parts[i].substr(0, 2) === "--") {
-            return parts[i];
-        }
-    }
+    return header.split("\r\n").find(part => part.startsWith("--"));
 }
 
 /**
@@ -199,15 +192,11 @@ function identifyBoundary(header) {
  * @returns {Boolean} whether message contains token at offset
  */
 function containsToken(message, token, offset = 0) {
-    if (offset + token.length > message.length) {
-        return false;
-    }
+    if (offset + token.length > message.length) return false;
 
     let index = offset;
     for (let i = 0; i < token.length; i++) {
-        if (token[i] !== message[index++]) {
-            return false;
-        }
+        if (token[i] !== message[index++]) return false;
     }
     return true;
 }
@@ -510,10 +499,10 @@ function PdfLoader(pdf, Sop) {
 
 // 載入
 function loadRestImageData() {
-    if (!ImageManager || !ImageManager.SopMap) return;
+    if (!ImageManager?.SopMap) return;
     for (var i in ImageManager.SopMap) {
         var sop = ImageManager.SopMap[i];
-        if (!sop || !sop.Image) continue;
+        if (!sop?.Image) continue;
         if (!sop.Image.loadImageData) continue;
         if (sop.Image.imageDataLoaded == false && sop.Image.loadImageData) sop.Image.loadImageData();
     }
@@ -663,14 +652,14 @@ function EcgLoader(Sop) {
                 const annotationSeq = dataSet.elements[Tag.WaveformAnnotationSequence];
 
                 // 如果沒有標註，回傳空陣列
-                if (!annotationSeq || !annotationSeq.items) return result;
+                if (!annotationSeq?.items) return result;
 
                 // 遍歷每一個標註 (Item)
                 annotationSeq.items.forEach((item, index) => {
                     const itemData = item.dataSet;
                     // Concept Name Code Sequence (0040,A043) - 這個標註是什麼類型的動作？
                     const nameSeq = itemData.elements[Tag.ConceptNameCodeSequence];
-                    if (nameSeq && nameSeq.items && nameSeq.items.length > 0) {
+                    if (nameSeq?.items?.length > 0) {
                         const nameMeaning = nameSeq.items[0].dataSet.string(Tag.CodeMeaning);
                         let tagValue = "";
 
@@ -682,7 +671,7 @@ function EcgLoader(Sop) {
 
                             // 讀取單位 (例如 bpm, ms)
                             const unitSeq = itemData.elements[Tag.MeasurementUnitsCodeSequence];
-                            if (unitSeq && unitSeq.items && unitSeq.items.length > 0) {
+                            if (unitSeq?.items?.length > 0) {
                                 const unit = unitSeq.items[0].dataSet.string(Tag.CodeMeaning); // Code Meaning (單位名稱)
                                 if (unit) tagValue += ` ${unit}`;
                             }
@@ -1138,55 +1127,56 @@ function loadDicomDataSet(fileData) {
         return;
     }
 
+    var MediaStorageSOPClassUID = dataSet.string(Tag.MediaStorageSOPClassUID);
     //PDF
-    if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.EncapsulatedPDFStorage)
+    if (MediaStorageSOPClassUID == SOPClassUID.EncapsulatedPDFStorage)
         Sop = loadSopFromDataSet(dataSet, 'pdf');
 
     //Mark
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.RTStructureSetStorage)//RTSS
+    else if (MediaStorageSOPClassUID == SOPClassUID.RTStructureSetStorage)//RTSS
         readDicomMark(dataSet);
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.KeyObjectSelection)//KO
+    else if (MediaStorageSOPClassUID == SOPClassUID.KeyObjectSelection)//KO
         loadDicomKO(dataSet);
     else if (dataSet.string(Tag.SOPClassUID) == SOPClassUID.SegmentationStorage)
         loadDicomSeg(getDefaultImageObj(dataSet, 'seg'))
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.GrayscaleSoftcopyPresentationStateStorage)
+    else if (MediaStorageSOPClassUID == SOPClassUID.GrayscaleSoftcopyPresentationStateStorage)
         readDicomMark(dataSet)
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == "1.2.840.10008.5.1.4.1.1.30")
+    else if (MediaStorageSOPClassUID == "1.2.840.10008.5.1.4.1.1.30")
         readParametricMap(dataSet);
 
     //ECG
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID._12_leadECGWaveformStorage)
+    else if (MediaStorageSOPClassUID == SOPClassUID._12_leadECGWaveformStorage)
         Sop = loadSopFromDataSet(dataSet, 'ecg');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.GeneralECGWaveformStorage)
+    else if (MediaStorageSOPClassUID == SOPClassUID.GeneralECGWaveformStorage)
         Sop = loadSopFromDataSet(dataSet, 'ecg');
 
     //SR
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.ComprehensiveSR)
+    else if (MediaStorageSOPClassUID == SOPClassUID.ComprehensiveSR)
         Sop = loadSopFromDataSet(dataSet, 'sr');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.EnhancedSR)
+    else if (MediaStorageSOPClassUID == SOPClassUID.EnhancedSR)
         Sop = loadSopFromDataSet(dataSet, 'sr');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.X_RayRadiationDoseSR)
+    else if (MediaStorageSOPClassUID == SOPClassUID.X_RayRadiationDoseSR)
         Sop = loadSopFromDataSet(dataSet, 'sr');
 
     //CAD 
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.MammographyCADSR) { }
+    else if (MediaStorageSOPClassUID == SOPClassUID.MammographyCADSR) { }
 
     //DiCOM Image
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.MRImageStorage)//MR
+    else if (MediaStorageSOPClassUID == SOPClassUID.MRImageStorage)//MR
         Sop = loadSopFromDataSet(dataSet, dataSet.intString(Tag.NumberOfFrames) > 1 ? 'frame' : 'sop');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.CTImageStorage)//CT
+    else if (MediaStorageSOPClassUID == SOPClassUID.CTImageStorage)//CT
         Sop = loadSopFromDataSet(dataSet, dataSet.intString(Tag.NumberOfFrames) > 1 ? 'frame' : 'sop');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.ComputedRadiographyImageStorage)//X-Ray
+    else if (MediaStorageSOPClassUID == SOPClassUID.ComputedRadiographyImageStorage)//X-Ray
         Sop = loadSopFromDataSet(dataSet, dataSet.intString(Tag.NumberOfFrames) > 1 ? 'frame' : 'sop');
 
     //DiCOM Image(Multi-Frame)
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.Multi_frameSingleBitSecondaryCaptureImageStorage)
+    else if (MediaStorageSOPClassUID == SOPClassUID.Multi_frameSingleBitSecondaryCaptureImageStorage)
         Sop = loadSopFromDataSet(dataSet, dataSet.intString(Tag.NumberOfFrames) > 1 ? 'frame' : 'sop');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.Multi_frameGrayscaleByteSecondaryCaptureImageStorage)
+    else if (MediaStorageSOPClassUID == SOPClassUID.Multi_frameGrayscaleByteSecondaryCaptureImageStorage)
         Sop = loadSopFromDataSet(dataSet, dataSet.intString(Tag.NumberOfFrames) > 1 ? 'frame' : 'sop');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.Multi_frameGrayscaleWordSecondaryCaptureImageStorage)
+    else if (MediaStorageSOPClassUID == SOPClassUID.Multi_frameGrayscaleWordSecondaryCaptureImageStorage)
         Sop = loadSopFromDataSet(dataSet, dataSet.intString(Tag.NumberOfFrames) > 1 ? 'frame' : 'sop');
-    else if (dataSet.string(Tag.MediaStorageSOPClassUID) == SOPClassUID.Multi_frameTrueColorSecondaryCaptureImageStorage)
+    else if (MediaStorageSOPClassUID == SOPClassUID.Multi_frameTrueColorSecondaryCaptureImageStorage)
         Sop = loadSopFromDataSet(dataSet, dataSet.intString(Tag.NumberOfFrames) > 1 ? 'frame' : 'sop');
 
     //try parse
@@ -1210,9 +1200,8 @@ function loadDICOMFromUrl(url, loadimage = true) {
     }
 
     var wadoToken = ConfigLog.WADO.token;
-    for (var to = 0; to < Object.keys(wadoToken).length; to++) {
-        if (wadoToken[Object.keys(wadoToken)[to]] != "")
-            headers[Object.keys(wadoToken)[to]] = wadoToken[Object.keys(wadoToken)[to]];
+    for (const [key, value] of Object.entries(wadoToken)) {
+        if (value != "") headers[key] = value;
     }
 
     fetch(url, { headers })
@@ -1226,7 +1215,7 @@ function loadDICOMFromUrl(url, loadimage = true) {
         })
         .then(function (oReq) {
             var Sop = loadDicomDataSet(oReq);
-            if (!Sop || !Sop.Image) return;
+            if (!Sop?.Image) return;
             setPixelDataToImageObj(Sop);
             Sop.Image.url = url;
             if (loadimage == true) {

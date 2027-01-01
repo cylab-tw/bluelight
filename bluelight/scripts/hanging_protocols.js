@@ -2,7 +2,7 @@
 //test version ! ! !
 //test version ! ! !
 
-HangingProtocolsSequence = []
+let HangingProtocolsSequence = []
 
 function loadHangingProtocols() {
     var request = new XMLHttpRequest();
@@ -25,8 +25,7 @@ function invokeHangingProtocols(QRLevel, HP) {
     for (var stage of HP.stages) {
         if (stage.layout) {
             if (stage.layout.type == "grid") {
-                var rows = stage.layout.rows;
-                var columns = stage.layout.columns;
+                var { rows, columns } = stage.layout;
                 GridMode = "default";
                 hideAllDrawer();
                 Viewport_row = rows;
@@ -57,11 +56,11 @@ function invokeHangingProtocols(QRLevel, HP) {
             if (QRLevel.sop)    var currentSop    = ImageManager.findSop(QRLevel.sop), currentSeries = currentSop && currentSop.parent;
             var seriesList = currentSeries ? currentSeries.parent.Series : [];
             for (var viewport of stage.viewports) {
-                var index = viewport.index, seriesIndex = viewport.seriesIndex;
+                var { index, seriesIndex } = viewport;
                 if (isNaN(index) || index < 0 || index >= Viewport_row * Viewport_col) continue;
                 if (isNaN(seriesIndex) || seriesIndex < 0) continue;
                 var series = seriesList[seriesIndex];
-                if (series && series.Sop.length > 0) GetViewport(index).loadImgBySop(series.Sop[0]);
+                if (series?.Sop.length > 0) GetViewport(index).loadImgBySop(series.Sop[0]);
             }
             window.onresize();
         }

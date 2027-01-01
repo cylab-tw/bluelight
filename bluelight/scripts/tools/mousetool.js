@@ -1,5 +1,5 @@
 
-function scale_size(e, currX, currY) {
+function scale_size() {
     var viewport = GetViewport();
     var previousScale = viewport.scale;
 
@@ -21,11 +21,9 @@ function scale_size(e, currX, currY) {
 }
 class MoveTool extends ToolEvt {
     onMouseMove(e) {
-        var currX = getCurrPoint(e)[0];
-        var currY = getCurrPoint(e)[1];
 
         if (rightMouseDown == true) {
-            scale_size(e, currX, currY);
+            scale_size();
             setTransform();
         }
 

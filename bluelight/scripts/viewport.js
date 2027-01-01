@@ -15,14 +15,6 @@ var viewportNumber = 0;
 
 let ViewPortList = [];
 
-class ImageInfo {
-    constructor() {
-        this.type = type;
-        this.image = image;
-        this.dataSet = dataSet;
-    }
-}
-
 class BlueLightViewPort {
     static only1Viewport = -1;
     constructor(index, init = true) {
@@ -103,26 +95,27 @@ class BlueLightViewPort {
         this.labelDict     = {};
         this.initViewportCanvas(div, index);
     }
-    get enable() { return this.div.enable };
-    get width() { return this.content.image ? this.content.image.width : undefined };
-    get height() { return this.content.image ? this.content.image.height : undefined };
-    get PixelSpacing() { return this.content.image ? this.content.image.PixelSpacing : undefined };
-    get Orientation() { return this.content.image ? this.content.image.Orientation : undefined };
-    get imagePosition() { return this.content.image ? this.content.image.imagePosition : undefined };
-    set enable(v) { this.div.enable = v };
+    get enable()        { return this.div.enable };
+    get width()         { return this.content.image?.width; }
+    get height()        { return this.content.image?.height; }
+    get PixelSpacing()  { return this.content.image?.PixelSpacing; }
+    get Orientation()   { return this.content.image?.Orientation; }
+    get imagePosition() { return this.content.image?.imagePosition; }
 
-    get study() { if (this.tags) return this.tags.StudyInstanceUID };
-    get series() { if (this.tags) return this.tags.SeriesInstanceUID };
-    get sop() { if (this.tags) return this.tags.SOPInstanceUID };
+    get study()     { if (this.tags) return this.tags.StudyInstanceUID };
+    get series()    { if (this.tags) return this.tags.SeriesInstanceUID };
+    get sop()       { if (this.tags) return this.tags.SOPInstanceUID };
     get InstanceNumber() { return this.div.InstanceNumber };
-    get framesNumber() { return this.content.framesNumber };
-    get tags() { return this.DicomTagsList; }
+    get framesNumber()   { return this.content.framesNumber };
+    get tags()           { return this.DicomTagsList; }
 
-    set study(v) { this.div.study = v };
+    set study(v)  { this.div.study  = v };
     set series(v) { this.div.series = v };
-    set sop(v) { this.div.sop = v };
-    set InstanceNumber(v) { this.div.InstanceNumber = v };
-    set framesNumber(v) { this.content.framesNumber = v };
+    set sop(v)    { this.div.sop    = v };
+
+    set enable(v)         { this.div.enable = v };
+    set InstanceNumber(v) { this.div.InstanceNumber   = v };
+    set framesNumber(v)   { this.content.framesNumber = v };
     initViewportCanvas(div, index) {
         //一般的Canvas
         var dicmCanvas = createElem("CANVAS", null, "DicomCanvas");
@@ -242,7 +235,7 @@ class BlueLightViewPort {
 
     specifiedFrame(index) {
         if (this.enable == false) return;
-        if (this.QRLevel == "series" && this.tags && this.tags.length) {
+       if (this.QRLevel == "series" && this.tags?.length) {
             var Sop = SortArrayByElem(ImageManager.findSeries(this.QRLevels.series).Sop, "InstanceNumber")[index];
             if (Sop != undefined) this.loadImgBySop(Sop);
         }
@@ -440,8 +433,8 @@ class BlueLightViewPort {
         ctx.save();
         setMarkSetting(ctx, viewport);
         if (alpha != null) ctx.globalAlpha = alpha;
-        if (color)  ctx.strokeStyle = ctx.fillStyle = color;
-        if (otherSettingsGroup && otherSettingsGroup.length) {
+        if (color)         ctx.strokeStyle = ctx.fillStyle = color;
+        if (otherSettingsGroup?.length) {
             for (var setting of otherSettingsGroup)
                 ctx["" + Object.keys(setting)[0]] = "" + Object.values(setting)[0]
         }
@@ -514,8 +507,7 @@ function renderPixelData2Cnavas(image, pixelData, canvas, info = {}) {
         for (var i = 0; i < pixelData.length; i++)pixelData2[i] = isNaN(image.LUTData[pixelData[i]]) ? pixelData[i] : image.LUTData[pixelData[i]];
         pixelData = pixelData2;
     }*/
-    if (image.RedLutArray && image.GreenLutArray && image.BlueLutArray &&
-        image.RedLutArray.length == 256 && image.GreenLutArray.length == 256 && image.BlueLutArray.length == 256) {
+    if (image.RedLutArray?.length == 256 && image.GreenLutArray?.length == 256 && image.BlueLutArray?.length == 256) {
         for (var i = 0, j = 0; i < dataLength; i += 4, j += 1) {
             data[i + 0] = image.RedLutArray  [pixelData[j + 0]];
             data[i + 1] = image.GreenLutArray[pixelData[j + 1]];

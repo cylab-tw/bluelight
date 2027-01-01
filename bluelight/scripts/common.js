@@ -10,7 +10,7 @@ function displayAllRuler() {
 
 function displayRuler(viewportNum = viewportNumber) {
     var viewport = GetViewport(viewportNum);
-    if (!openAnnotation || !viewport || !viewport.content || !viewport.content.image) {
+    if (!openAnnotation || !viewport?.content?.image){
         getClass("downRule")[viewportNum].style.display = "none";
         getClass("leftRule")[viewportNum].style.display = "none";
         return;
@@ -151,7 +151,7 @@ function resetAndLoadImg() {
     viewport.translate.x = viewport.translate.y = GetViewport().rotate = 0;
     GetViewport().scale = null;
     GetViewport().VerticalFlip = GetViewport().HorizontalFlip = GetViewport().invert = false;
-    if (getByid("removeAllRuler")) getByid("removeAllRuler").onclick();
+    getByid("removeAllRuler")?.onclick();
 
     // if (dontLoad == false) GetViewport().reloadImg();
 }
@@ -279,7 +279,7 @@ function displayDicomTagsList(viewportNum = viewportNumber) {
         cells = row.insertCell(1);
         cells.innerHTML = "" + GetViewport().tags[i][1];
         cells = row.insertCell(2);
-        if (GetViewport().tags[i][2] && GetViewport().tags[i][2].length > 100)
+        if (GetViewport().tags[i][2]?.length > 100)
             cells.innerHTML = ("" + GetViewport().tags[i][2]).substring(0, 99) + "...";
         else
             cells.innerHTML = "" + GetViewport().tags[i][2];

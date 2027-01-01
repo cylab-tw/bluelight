@@ -131,7 +131,7 @@ endsolid name`
         }
     }
     segList = sortByKey(segList, "PositionZ");
-    var height = GetViewport().height, width = GetViewport().width;
+    var { width, height } = GetViewport();
 
     if (segList.length <= 1) return;
 
@@ -1069,7 +1069,7 @@ function fillSEG2PixelData(angle2point, canvas) {
     function CrossWater(arr) {
         var nextArr = []
         for (var i = 0; i < arr.length; i++) {
-            var x = arr[i][0], y = arr[i][1];
+            var [x, y] = arr[i];
             //由左至右
             for (var w = 1, p = 4; w < canvas.width - x; w++, p += 4) {
                 //如果尚未填滿且下一格的顏色跟原點差不多

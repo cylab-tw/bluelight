@@ -75,7 +75,7 @@ class MeasureVHSTool extends ToolEvt {
         }
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         let angle2point = rotateCalculation(e, true);
         if (MouseDownCheck && MeasureVHSTool.MeasureVHS_now_choose) {
             MeasureVHSTool.MeasureVHS_now_choose.pointArray[MeasureVHSTool.MeasureVHS_now_choose.pointArray.length - 1].x = angle2point[0];
@@ -116,11 +116,10 @@ function MeasureVHS() {
 
 
 function drawMeasureVHS(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
-    if (!Mark) return;
+    var { canvas, Mark, viewport } = obj;
     if (!Mark || Mark.type != "MeasureVHS" || Mark.pointArray.length < 2) return;
     var ctx = canvas.getContext("2d"), color = null, pointArray = Mark.pointArray, size = 22;
-    if (Mark.color && getByid("AutoColorSelect") && getByid("AutoColorSelect").selected) color = "" + Mark.color;
+    if (Mark.color && getByid("AutoColorSelect")?.selected) color = "" + Mark.color;
 
     try {
         // T4

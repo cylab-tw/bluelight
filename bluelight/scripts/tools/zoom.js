@@ -69,7 +69,7 @@ class zoomTool extends ToolEvt {
         magnifierIng(angle2point[0], angle2point[1]);
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
         zoomTool.magnifierDiv.show();
         let angle2point = rotateCalculation(e);
         magnifierIng(angle2point[0], angle2point[1]);
@@ -81,6 +81,7 @@ class zoomTool extends ToolEvt {
             dbst = getByTag("html")[0].scrollTop, dbsl = getByTag("html")[0].scrollLeft;
 
         var y = e.clientY, x = e.clientX;
+        var magnifierCanvas = getByid("magnifierCanvas");
         if (!y || !x) { y = e.touches[0].clientY; x = e.touches[0].clientX; }
         dgs.top = y + dbst + (-parseInt(magnifierCanvas.style.height) / 2) + "px";
         dgs.left = x + dbsl + (-parseInt(magnifierCanvas.style.width) / 2) + "px";
@@ -101,6 +102,8 @@ class zoomTool extends ToolEvt {
     }
     onTouchMove(e, e2) {
         if (TouchDownCheck == true && rightTouchDown == false) {
+            
+            var magnifierCanvas = getByid("magnifierCanvas");
             var dbst, dbsl, dgs = document.getElementById("magnifierDiv").style;
             if (document.body.scrollTop && document.body.scrollTop != 0)
                 dbst = document.body.scrollTop, dbsl = document.body.scrollLeft;

@@ -146,7 +146,7 @@ getByid("xmlMarkNameText").onchange = function () {
 }
 
 function drawXML_mark_Write(obj) {
-  var canvas = obj.canvas, Mark = obj.Mark, showName = obj.showName;
+  var { canvas, Mark, showName } = obj;
   if (Mark.type != "XML_mark") return;
   var ctx = canvas.getContext("2d");
   ctx.globalAlpha = (parseFloat(getByid('markAlphaText').value) / 100);
@@ -500,11 +500,11 @@ class writeXMLTool extends ToolEvt {
   onMouseMove(e) {
     var [currX, currY] = getCurrPoint(e);
 
-    if (rightMouseDown == true) scale_size(e, currX, currY);
+    if (rightMouseDown == true) scale_size();
 
     if (MouseDownCheck) {
       if (!xml_now_choose) {
-        var RtssMark = xml_previous_choose ? xml_previous_choose : new BlueLightMark();
+        var RtssMark = xml_previous_choose || new BlueLightMark();
         if (!xml_previous_choose) PatientMark.push(RtssMark);
 
         RtssMark.setQRLevels(GetViewport().QRLevels);

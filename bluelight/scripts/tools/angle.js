@@ -34,7 +34,7 @@ class AngleTool extends ToolEvt {
         }
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
 
         let angle2point = rotateCalculation(e, true);
         if (angleState == "rotate") {
@@ -167,7 +167,7 @@ class AngleTool2 extends ToolEvt {
         }
     }
     onMouseMove(e) {
-        if (rightMouseDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightMouseDown) scale_size();
 
         let angle2point = rotateCalculation(e, true);
         if (angleState == "line2") {
@@ -269,7 +269,7 @@ class AngleTool2 extends ToolEvt {
         }
     }
     onTouchMove(e, e2) {
-        if (rightTouchDown) scale_size(e, originalPoint_X, originalPoint_Y);
+        if (rightTouchDown) scale_size();
 
         let angle2point = rotateCalculation(e, true);
         if (angleState == "rotate") {
@@ -423,7 +423,7 @@ function angle_pounch2(currX, currY) {
 function drawAngleRuler(obj) {
     try {
 
-        var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
+        var { canvas, Mark, viewport } = obj;
         if (!Mark) return;
         if (Mark.type != "AngleRuler") return;
         var ctx = canvas.getContext("2d"), length = Mark.pointArray.length;
@@ -459,7 +459,7 @@ function getIntersectionPoint(x1, y1, x2, y2, x3, y3, x4, y4) {
 
 function drawAngleRuler2(obj) {
     try {
-        var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
+        var { canvas, Mark, viewport } = obj;
         if (!Mark) return;
         if (Mark.type != "AngleRuler2") return;
 
@@ -485,11 +485,11 @@ function drawAngleRuler2(obj) {
                     viewport.drawLine(ctx, viewport, Mark.pointArray[0], Mark.pointArray[2], "#FF2222", 1.0, [10, 10]);
                 }
             } else {
-                var x = intersectionPoint[0], y = intersectionPoint[1];
+                var [x, y] = intersectionPoint;
                 var x1 = Mark.pointArray[0].x, y1 = Mark.pointArray[0].y;
                 var x2 = Mark.pointArray[1].x, y2 = Mark.pointArray[1].y;
-                var dist1 = Math.sqrt((x1 - x) * (x1 - x) + (y1 - y) * (y1 - y));
-                var dist2 = Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
+                var dist1 = getDistance(x1 - x, y1 - y);
+                var dist2 = getDistance(x2 - x, y2 - y);
                 if (dist1 < dist2) {
                     viewport.drawLine(ctx, viewport, Mark.pointArray[0], intersectionPoint, "#FFFFFF", 1.0, [10, 10]);
                 } else {
@@ -499,8 +499,8 @@ function drawAngleRuler2(obj) {
                 var x = intersectionPoint[0], y = intersectionPoint[1];
                 var x1 = Mark.pointArray[2].x, y1 = Mark.pointArray[2].y;
                 var x2 = Mark.pointArray[3].x, y2 = Mark.pointArray[3].y;
-                var dist1 = Math.sqrt((x1 - x) * (x1 - x) + (y1 - y) * (y1 - y));
-                var dist2 = Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
+                var dist1 = getDistance(x1 - x, y1 - y);
+                var dist2 = getDistance(x2 - x, y2 - y);
                 if (dist1 < dist2) {
                     viewport.drawLine(ctx, viewport, Mark.pointArray[2], intersectionPoint, "#FFFFFF", 1.0, [10, 10]);
                 } else {
@@ -560,8 +560,8 @@ function getAnglelValueBy2Point2(pointArray) {
     var x = intersectionPoint[0], y = intersectionPoint[1];
     var x1 = pointArray[0].x, y1 = pointArray[0].y;
     var x2 = pointArray[1].x, y2 = pointArray[1].y;
-    var dist1 = Math.sqrt((x1 - x) * (x1 - x) + (y1 - y) * (y1 - y));
-    var dist2 = Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
+    var dist1 = getDistance(x1 - x, y1 - y);
+    var dist2 = getDistance(x2 - x, y2 - y);
     var p1, p2;
     if (dist1 < dist2) p1 = [pointArray[0].x, pointArray[0].y];
     else p1 = [pointArray[1].x, pointArray[1].y];
@@ -569,8 +569,8 @@ function getAnglelValueBy2Point2(pointArray) {
     var x = intersectionPoint[0], y = intersectionPoint[1];
     var x1 = pointArray[2].x, y1 = pointArray[2].y;
     var x2 = pointArray[3].x, y2 = pointArray[3].y;
-    var dist1 = Math.sqrt((x1 - x) * (x1 - x) + (y1 - y) * (y1 - y));
-    var dist2 = Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
+    var dist1 = getDistance(x1 - x, y1 - y);
+    var dist2 = getDistance(x2 - x, y2 - y);
     if (dist1 < dist2) p2 = [pointArray[2].x, pointArray[2].y];
     else p2 = [pointArray[3].x, pointArray[3].y];
 

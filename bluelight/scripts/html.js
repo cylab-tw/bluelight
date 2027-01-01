@@ -6,7 +6,7 @@ function html_onload() {
   getByid("openFile").onclick = function () {
     if (this.enable == false) return;
     var fileElem = createElem("input");
-    fileElem.setAttribute("type", "file");
+    fileElem.setAttribute("type"    , "file");
     fileElem.setAttribute("multiple", "multiple");
     fileElem.onchange = function () {
       for (var k = 0; k < this.files.length; k++) {
@@ -14,11 +14,11 @@ function html_onload() {
         function basename(path) { return path.split('.').reverse()[0]; }
 
         var fileExtension = ("" + basename(this.files[k].name)).toLowerCase();
-        if (fileExtension == "mht") wadorsLoader(URL.createObjectURL(this.files[k]));
-        else if (fileExtension == "jpg") loadPicture(URL.createObjectURL(this.files[k]));
-        else if (fileExtension == "jpeg") loadPicture(URL.createObjectURL(this.files[k]));
-        else if (fileExtension == "png") loadPicture(URL.createObjectURL(this.files[k]));
-        else if (fileExtension == "webp") loadPicture(URL.createObjectURL(this.files[k]));
+        if      (fileExtension == "mht")  wadorsLoader(URL.createObjectURL(this.files[k]));
+        else if (fileExtension == "jpg")  loadPicture (URL.createObjectURL(this.files[k]));
+        else if (fileExtension == "jpeg") loadPicture (URL.createObjectURL(this.files[k]));
+        else if (fileExtension == "png")  loadPicture (URL.createObjectURL(this.files[k]));
+        else if (fileExtension == "webp") loadPicture (URL.createObjectURL(this.files[k]));
         else {
           let reader = new FileReader();
           reader.readAsArrayBuffer(this.files[k]);
@@ -50,31 +50,20 @@ function html_onload() {
   //點到其他地方時，關閉抽屜
   getByid("container").addEventListener("mousedown", hideAllDrawer, false);
 
-  document.getElementsByTagName("BODY")[0].ondragover = function (e) {
-    e.preventDefault();
-  }
+  document.body.ondragover = e => e.preventDefault();
 
   document.getElementsByTagName("BODY")[0].ondrop = function (e) {
     e.stopPropagation();
     e.preventDefault();
 
     function addDirectory(item) {
-      if (item.isDirectory) {
-        var directoryReader = item.createReader();
-
-        var fnReadEntries = function (entries) {
-          entries.forEach(function (entry) {
-            addDirectory(entry);
-          });
-          if (entries.length > 0) {
-            directoryReader.readEntries(fnReadEntries);
-          }
-        };
-        directoryReader.readEntries(fnReadEntries)
+      if (!item.isDirectory) return addFile(item);
+      var reader  = item.createReader();
+      var read = entries => {
+        entries.forEach(addDirectory);
+        if (entries.length) reader.readEntries(read);
       }
-      else {
-        addFile(item);
-      }
+      reader.readEntries(read);
     }
     function addFile(item) {
       item.file(function (file) {
@@ -96,7 +85,7 @@ function html_onload() {
 
           ImageManager.NumOfPreLoadSops += 1;
           reader.onloadend = function () {
-            var Sop = loadDicomDataSet(reader.result, false, url, true);
+            var Sop = loadDicomDataSet(reader.result);
             if (Sop) {
               Sop.Image.url = url;
               setAllSeriesCount();
@@ -115,7 +104,7 @@ function html_onload() {
       });
     }
 
-    if (e.dataTransfer && e.dataTransfer.items) {
+    if (e.dataTransfer?.items) {
       var items = e.dataTransfer.items;
       for (var i = 0; i < items.length; i++) {
         var item = items[i].webkitGetAsEntry();
@@ -154,7 +143,7 @@ function html_onload() {
 
   getByid("Rotate_90").onclick = function () {
     GetViewport().rotate += 90;
-    GetViewport().rotate = (GetViewport().rotate % 360 + 360) % 360;//有考慮負值
+    GetViewport().rotate = (GetViewport().rotate % 360 + 360) % 360; //有考慮負值
     setTransform();
     if (openLink == true) {
       SetAllViewport("rotate", GetViewport().rotate);
@@ -164,7 +153,7 @@ function html_onload() {
 
   getByid("Rotate_i90").onclick = function () {
     GetViewport().rotate -= 90;
-    GetViewport().rotate = (GetViewport().rotate % 360 + 360) % 360;//有考慮負值
+    GetViewport().rotate = (GetViewport().rotate % 360 + 360) % 360; //有考慮負值
     setTransform();
     if (openLink == true) {
       SetAllViewport("rotate", GetViewport().rotate);
@@ -184,7 +173,6 @@ function html_onload() {
   getByid("WindowRevision").onclick = function () {
     if (this.enable == false) return;
     windowlevel();
-    //hideAllDrawer("windowlevel");
     hideAllDrawer("WindowLevelDiv");
     invertDisplayById('WindowLevelDiv');
     if (getByid("WindowLevelDiv").style.display == "none") getByid("WindowLevelDiv_span").style.position = "";
@@ -207,24 +195,12 @@ function html_onload() {
   }
 
   getByid("clearviewportImg").onclick = function () {
-    var clearviewportWindow = createElem("DIV", "clearviewportWindow");
-    var label = document.createElement("LABEL");
-    label.innerText = "clear and reset all viewport?";
-    label.style['color'] = "white";
-    label.style['position'] = "absolute";
-    label.style['font-size'] = "24px";
-    label.style['user-select'] = "none";
-    var btn_remove = document.createElement("BUTTON");
-    btn_remove.style.cssText = "top: 50%;left: 25%;transform: scale(1.5);position: absolute;"
-    btn_remove.innerText = "Remove";
-    var btn_cancel = document.createElement("BUTTON");
-    btn_cancel.style.cssText = "top: 50%;left: 75%;transform: scale(1.5);position: absolute;"
-    btn_cancel.innerText = "Cancel";
-    btn_cancel.window = clearviewportWindow;
-    btn_remove.window = clearviewportWindow;
-    clearviewportWindow.appendChild(label);
-    clearviewportWindow.appendChild(btn_remove);
-    clearviewportWindow.appendChild(btn_cancel);
+    var clearviewportWindow = createElem("div", "clearviewportWindow");
+    var label = createElem("label", null, "clearviewportWindowLabel", "clear and reset all viewport?");
+    var btn_remove = createElem("button", null, "clearviewportWindowButton", "Remove");
+    var btn_cancel = createElem("button", null, "clearviewportWindowButton", "Cancel");
+    btn_cancel.window = btn_remove.window = clearviewportWindow;
+    appendChilds(clearviewportWindow,[label, btn_remove, btn_cancel]);
     getByid("container").appendChild(clearviewportWindow);
 
     btn_cancel.onclick = function () { getByid("container").removeChild(this.window); };
@@ -403,7 +379,7 @@ function html_onload() {
       outerDiv.innerHTML = "";
       outerDiv.selectObj = null;
       outerDiv.style.backgroundColor = "rgb(55,55,55)"
-      outerDiv.style.width = (6 * 30 + 6 * 5 + 6) + "px";
+      outerDiv.style.width  = (6 * 30 + 6 * 5 + 6) + "px";
       outerDiv.style.height = (4 * 30 + 4 * 5 + 4) + "px";
       outerDiv.onclick = function () {
         if (this.selectObj) {
@@ -447,15 +423,12 @@ function html_onload() {
       }
       for (var r = 0; r < 4; r++) {
         for (var c = 0; c < 4; c++) {
-          var div = document.createElement("DIV");
-          div.className = "SplitWindowCell";
-          div.style.position = "absolute";
-          div.style.width = div.style.height = 30 + "px";
-          div.style.left = (36 * 2) + 5 + (5 + 30) * c + "px";
-          div.style.top = 5 + (5 + 30) * r + "px";
+          var div = createElem("div", null, "SplitWindowCell");
+          div.style.width    = div.style.height = 30 + "px";
+          div.style.left     = (36 * 2) + 5 + (5 + 30) * c + "px";
+          div.style.top      = 5 + (5 + 30) * r + "px";
           div.row = r;
           div.col = c;
-          div.style.backgroundColor = "rgb(105,105,105)"
           outerDiv.appendChild(div);
           div.onclick = function () {
             GridMode = "default";
@@ -506,55 +479,32 @@ function html_onload() {
   }*/
 
   getByid("removeAllRuler").onclick = function () {
-    if(getClass("removeRulerWindow").length) return;
-    var removeRulerWindow = createElem("DIV", null, "removeRulerWindow");
-
-    var label = document.createElement("LABEL");
-    label.innerText = "Remove all measurements?";
-    label.style['color'] = "white";
-    label.style['position'] = "absolute";
-    label.style['font-size'] = "24px";
-    label.style['user-select'] = "none";
-    var btn_remove = document.createElement("BUTTON");
-    btn_remove.style.cssText = "top: 50%;left: 25%;transform: scale(1.5);position: absolute;"
-    btn_remove.innerText = "Remove";
-    var btn_cancel = document.createElement("BUTTON");
-    btn_cancel.style.cssText = "top: 50%;left: 75%;transform: scale(1.5);position: absolute;"
-    btn_cancel.innerText = "Cancel";
-    btn_cancel.window = removeRulerWindow;
-    btn_remove.window = removeRulerWindow;
+    if (getClass("removeRulerWindow").length) return;
+    var removeRulerWindow = createElem("div", null, "removeRulerWindow");
+    var label      = createElem("label",  null, "removeRulerWindowLabel" , "Remove all measurements?");
+    var btn_remove = createElem("button", null, "removeRulerWindowButton", "Remove");
+    var btn_cancel = createElem("button", null, "removeRulerWindowButton", "Cancel");
+    btn_cancel.window = btn_remove.window = removeRulerWindow;
     appendChilds(removeRulerWindow, [label, btn_remove, btn_cancel]);
     getByid("container").appendChild(removeRulerWindow);
 
     btn_cancel.onclick = function () { getByid("container").removeChild(this.window); };
     btn_remove.onclick = function () {
-      var sopList = [];
-      for (var n in PatientMark) {
-        var M = PatientMark[n];
-        if (M.hideName == "ruler") {
-          for (var M2 = 0; M2 < M.mark.length; M2++) {
-            M.mark[M2].type = "delete";
-          }
-          M.type = "delete";
-          sopList.push(M.sop);
-          refreshMark(M);
-        }
-      }
-      PatientMark = PatientMark.filter(m => m.type != "delete");
-      for (var n in PatientMark) { refreshMark(PatientMark[n]); }
+      PatientMark = PatientMark.filter(mark => mark.hideName !== "ruler");
+      displayAllMark();
+
       for (var i = 0; i < Viewport_Total; i++)
         if (GetViewport(i).series) leftLayout.refleshMarkWithSeries(GetViewport(i).series);
 
-      Angle_now_choose = null;
-      Angle_previous_choose = null;
+      Angle_now_choose = Angle_previous_choose = null;
       angleState = "stop";
       getByid("container").removeChild(this.window);
     };
   }
 
   for (var element of [...getClass("img"), ...getClass("innerimg")]) {
-    if (element && element.alt) {
-      element.onmouseover = onElementOver;
+    if (element?.alt) {
+      element.onmouseover  = onElementOver;
       element.onmouseleave = onElementLeave;
     }
   }
@@ -633,9 +583,9 @@ function html_onload() {
     obj.onclick = function () {
       if (this.id == "WindowDefault") {
         getByid("textWC").value = GetViewport().windowCenter = GetViewport().content.image.windowCenter;
-        getByid("textWW").value = GetViewport().windowWidth = GetViewport().content.image.windowWidth;
+        getByid("textWW").value = GetViewport().windowWidth  = GetViewport().content.image.windowWidth;
         if (openLink) SetAllViewport("windowCenter", GetViewport().windowCenter);
-        if (openLink) SetAllViewport("windowWidth", GetViewport().windowWidth);
+        if (openLink) SetAllViewport("windowWidth" , GetViewport().windowWidth);
       }
       else if (this.id == "WindowCustom") {
         getByid("WindowRevision").click()
@@ -643,7 +593,7 @@ function html_onload() {
       }
       else {
         GetViewport().windowCenter = getByid("textWC").value = parseInt(this.getAttribute('wc'));
-        GetViewport().windowWidth = getByid("textWW").value = parseInt(this.getAttribute('ww'));
+        GetViewport().windowWidth  = getByid("textWW").value = parseInt(this.getAttribute('ww'));
         if (openLink) SetAllViewport("windowCenter", GetViewport().windowCenter);
         if (openLink) SetAllViewport("windowWidth", GetViewport().windowWidth);
       }
@@ -667,43 +617,33 @@ function html_onload() {
   }
 
   getByid("labelZoom").onchange = function () {
-    if ((zoom <= 25)) getByid('textZoom').value = zoom = 25;
-    if (zoom >= 400) getByid('textZoom').value = zoom = 400;
+    getByid("textZoom").value = zoom = Math.max(25, Math.min(400, zoom));
     refleshViewport();
   }
 
   getByid("markAlphaText").onchange = function () {
-    if ((parseInt(getByid('markAlphaText').value) <= 1)) getByid('markAlphaText').value = 1;
-    else if ((parseInt(getByid('markAlphaText').value) >= 100)) getByid('markAlphaText').value = 100;
-    else if ((parseInt(getByid('markAlphaText').value) < 100));
-    else getByid('markAlphaText').value = 100;
-    displayAllMark()
+      this.value = Math.max(1, Math.min(100, parseInt(this.value) || 1));
+      displayAllMark();
   }
 
   getByid("markSizeText").onchange = function () {
-    if ((parseFloat(getByid('markSizeText').value) <= 0.1)) getByid('markSizeText').value = 0.1;
-    else if ((parseInt(getByid('markSizeText').value) >= 10)) getByid('markSizeText').value = 10;
-    else if ((parseInt(getByid('markSizeText').value) < 10));
-    else getByid('markSizeText').value = 1;
-    displayAllMark()
+    this.value = Math.max(0.1, Math.min(10, parseFloat(this.value) || 1));
+    displayAllMark();
   }
 
   getByid("MouseOperation").click();
 }
 
 function changeMarkImg() {
-  if (GetViewport().drawMark == true) getByid("MarkButton").src = "../image/icon/lite/fist0.png";
-  else getByid("MarkButton").src = "../image/icon/lite/fist1.png";
+  getByid("MarkButton").src = (GetViewport().drawMark == true) ? '../image/icon/lite/fist0.png' : '../image/icon/lite/fist1.png';
 }
 
 function changeLinkImg() {
-  if (openLink == true) getByid("unlink").src = "../image/icon/lite/b_Link.png";
-  else getByid("unlink").src = "../image/icon/lite/b_unlink translation synchronization.png";
+  getByid("unlink").src = (openLink == true) ? "../image/icon/lite/b_Link.png" : "../image/icon/lite/b_unlink translation synchronization.png";
 }
 
 function changeCineImg() {
-  if (GetViewport().cine) getByid('playvideo').src = '../image/icon/lite/b_CinePause.png';
-  else getByid('playvideo').src = '../image/icon/lite/b_CinePlay.png';
+  getByid("playvideo").src = (GetViewport().cine) ? '../image/icon/lite/b_CinePause.png' : '../image/icon/lite/b_CinePlay.png';
 }
 
 function drawBorder(element) {
@@ -740,7 +680,7 @@ function onElementOver(OriginElem) {
 
   var userLanguage = navigator.language || navigator.userLanguage;
 
-  if (userLanguage && userLanguage.toLowerCase() == "zh-tw") {
+  if (userLanguage?.toLowerCase() == "zh-tw") {
     if (OriginElem.getAttribute("altzhtw")) label.innerHTML = OriginElem.getAttribute("altzhtw");
   }
 
@@ -753,8 +693,7 @@ function onElementOver(OriginElem) {
 }
 
 function onElementLeave() {
-  var elem = getByid("tooltiptext_img");
-  if (elem) elem.remove();
+  getByid("tooltiptext_img")?.remove();
 }
 
 function hideAllDrawer(id) {

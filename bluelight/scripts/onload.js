@@ -103,56 +103,19 @@ function readDicomTags(url, setLabelPadding) {
   //LB代表left  bottom
   //RB代表right bottom
   request.onload = function () {
-    if (request.readyState != 4) { return; }
+    if (request.readyState != 4) return;
     var responseJson  = JSON.parse(request.responseText);
     var DicomResponse = responseJson["default"];
-    dicomtags.labelPadding       = parseInt(DicomResponse["labelPadding"]) ? parseInt(DicomResponse["labelPadding"]) : 5;
-    dicomtags.leftLabelPadding   = parseInt(DicomResponse["leftLabelPadding"]) ? parseInt(DicomResponse["leftLabelPadding"]) : dicomtags.labelPadding;
-    dicomtags.rightLabelPadding  = parseInt(DicomResponse["rightLabelPadding"]) ? parseInt(DicomResponse["rightLabelPadding"]) : dicomtags.labelPadding;
-    dicomtags.topLabelPadding    = parseInt(DicomResponse["topLabelPadding"]) ? parseInt(DicomResponse["topLabelPadding"]) : dicomtags.labelPadding;
+    dicomtags.labelPadding       = parseInt(DicomResponse["labelPadding"])       ? parseInt(DicomResponse["labelPadding"])       : 5;
+    dicomtags.leftLabelPadding   = parseInt(DicomResponse["leftLabelPadding"])   ? parseInt(DicomResponse["leftLabelPadding"])   : dicomtags.labelPadding;
+    dicomtags.rightLabelPadding  = parseInt(DicomResponse["rightLabelPadding"])  ? parseInt(DicomResponse["rightLabelPadding"])  : dicomtags.labelPadding;
+    dicomtags.topLabelPadding    = parseInt(DicomResponse["topLabelPadding"])    ? parseInt(DicomResponse["topLabelPadding"])    : dicomtags.labelPadding;
     dicomtags.bottomLabelPadding = parseInt(DicomResponse["bottomLabelPadding"]) ? parseInt(DicomResponse["bottomLabelPadding"]) : dicomtags.labelPadding;
 
-    dicomtags.LT = {};
-    dicomtags.LT.value = [];
-    for (var i = 0; i < DicomResponse["LT"].length; i++) {
-      dicomtags.LT.value.push(DicomResponse["LT"][i].value);
-    }
-    dicomtags.RT = {};
-    dicomtags.RT.value = [];
-    for (var i = 0; i < DicomResponse["RT"].length; i++) {
-      dicomtags.RT.value.push(DicomResponse["RT"][i].value);
-    }
-    dicomtags.LB = {};
-    dicomtags.LB.value = [];
-    for (var i = 0; i < DicomResponse["LB"].length; i++) {
-      dicomtags.LB.value.push(DicomResponse["LB"][i].value);
-    }
-    dicomtags.RB = {};
-    dicomtags.RB.value = [];
-    for (var i = 0; i < DicomResponse["RB"].length; i++) {
-      dicomtags.RB.value.push(DicomResponse["RB"][i].value);
+    for (var key of ["LT", "RT", "LB", "RB", "MT", "MB", "LM", "RM"]) {
+      dicomtags[key] = {value: DicomResponse[key].map(item => item.value)};
     }
 
-    dicomtags.MT = {};
-    dicomtags.MT.value = [];
-    for (var i = 0; i < DicomResponse["MT"].length; i++) {
-      dicomtags.MT.value.push(DicomResponse["MT"][i].value);
-    }
-    dicomtags.MB = {};
-    dicomtags.MB.value = [];
-    for (var i = 0; i < DicomResponse["MB"].length; i++) {
-      dicomtags.MB.value.push(DicomResponse["MB"][i].value);
-    }
-    dicomtags.LM = {};
-    dicomtags.LM.value = [];
-    for (var i = 0; i < DicomResponse["LM"].length; i++) {
-      dicomtags.LM.value.push(DicomResponse["LM"][i].value);
-    }
-    dicomtags.RM = {};
-    dicomtags.RM.value = [];
-    for (var i = 0; i < DicomResponse["RM"].length; i++) {
-      dicomtags.RM.value.push(DicomResponse["RM"][i].value);
-    }
     //指派至全域變數
     Object.assign(DicomTags, dicomtags);
     if (setLabelPadding) setLabelPadding();
@@ -161,9 +124,9 @@ function readDicomTags(url, setLabelPadding) {
 }
 
 function operateQueryString(queryString) {
-  var TAG_LIST = [];
+  var TAG_LIST       = [];
   var NewQueryString = "";
-  for (var key in TAG_DICT) { TAG_LIST.push(TAG_DICT[key]["name"]) };
+  for (var key in TAG_DICT) TAG_LIST.push(TAG_DICT[key]["name"]);
   for (var i = 0; i < queryString.split("&").length; i++) {
     if (TAG_LIST.includes(queryString.split("&")[i].split("=")[0])) {
       if (i != 0) NewQueryString += "&";
@@ -304,9 +267,7 @@ function readConfigJson(url, readAllJson, readJson) {
 }
 
 function getValue(obj) {
-  if (obj && obj.Value && obj.Value[0]) {
-    return obj.Value[0];
-  }
+  if (obj?.Value?.[0]) return obj.Value[0];
 }
 
 function getWadoUriURL(studyUID, seriesUID, objectUID) {
@@ -356,7 +317,7 @@ function getJsonByInstanceRequest(SeriesResponse, InstanceRequest, instance) {
 
 function getJsonBySeriesRequest(SeriesRequest) {
   // Check if response exists and has data
-  if (!SeriesRequest || !SeriesRequest.response) {
+  if (!SeriesRequest?.response) {
     console.error("Error: Series request response is empty or invalid");
     showDicomStatus("Error: Invalid server response", true);
     ErrorMessage.pushErrorMessage(121);
@@ -379,17 +340,9 @@ function getJsonBySeriesRequest(SeriesRequest) {
       let InstanceUrl = "";
 
       try {
-        if (ConfigLog.QIDO.enableRetrieveURI === true &&
-          SeriesResponse[instance] &&
-          SeriesResponse[instance]["00081190"] &&
-          SeriesResponse[instance]["00081190"].Value &&
-          SeriesResponse[instance]["00081190"].Value[0]) {
+        if (ConfigLog.QIDO.enableRetrieveURI === true && SeriesResponse[instance]?.["00081190"]?.Value?.[0]) {
           InstanceUrl = SeriesResponse[instance]["00081190"].Value[0] + "/instances";
-        } else if (SeriesResponse[instance] &&
-          SeriesResponse[instance]["0020000D"] &&
-          SeriesResponse[instance]["0020000D"].Value &&
-          SeriesResponse[instance]["0020000E"] &&
-          SeriesResponse[instance]["0020000E"].Value) {
+        } else if (SeriesResponse[instance]?.["0020000D"]?.Value && SeriesResponse[instance]?.["0020000E"]?.Value) {
           InstanceUrl = fitUrl(ConfigLog.QIDO.https + "://" + ConfigLog.QIDO.hostname + ":" + ConfigLog.QIDO.PORT + "/" + ConfigLog.QIDO.service) +
             "/studies/" + SeriesResponse[instance]["0020000D"].Value[0] +
             "/series/"  + SeriesResponse[instance]["0020000E"].Value[0] + "/instances";
@@ -443,10 +396,8 @@ function getJsonBySeriesRequest(SeriesRequest) {
 
       //發送以Instance為單位的請求
       var wadoToken = ConfigLog.WADO.token;
-      for (var to = 0; to < Object.keys(wadoToken).length; to++) {
-        if (wadoToken[Object.keys(wadoToken)[to]] != "") {
-          InstanceRequest.setRequestHeader("" + Object.keys(wadoToken)[to], "" + wadoToken[Object.keys(wadoToken)[to]]);
-        }
+      for (const [key, value] of Object.entries(wadoToken)) {
+        if (value != "") InstanceRequest.setRequestHeader(key, String(value));
       }
 
       const instance_ = instance;
@@ -508,10 +459,8 @@ function readJson(url) {
   SeriesRequest.open('GET', url);
   SeriesRequest.responseType = 'json';
   var wadoToken = ConfigLog.WADO.token;
-  for (var to = 0; to < Object.keys(wadoToken).length; to++) {
-    if (wadoToken[Object.keys(wadoToken)[to]] != "") {
-      SeriesRequest.setRequestHeader("" + Object.keys(wadoToken)[to], "" + wadoToken[Object.keys(wadoToken)[to]]);
-    }
+  for (const [key, value] of Object.entries(wadoToken)) {
+    if (value != "") SeriesRequest.setRequestHeader(key, String(value));
   }
 
   // Add error handling

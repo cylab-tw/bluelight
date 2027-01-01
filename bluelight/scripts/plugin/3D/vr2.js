@@ -9,7 +9,7 @@ function load3DPlugin() {
      <img class="img" loading="lazy" altzhtw="3D" alt="3D" id="3dDrawerImg" src="../image/icon/lite/3D.png"
           width="50" height="50">
     <div id="3DImgeDIv" class="drawer" style="position:absolute;left: 0;white-space:nowrap;z-index: 100;
-    width: 500; display: none;background-color: black;">`;
+    display: none;background-color: black;">`;
     addIconSpan(span);
     getByid("3dDrawerImg").onclick = function () {
         if (this.enable == false) return;
@@ -35,16 +35,13 @@ function loadVR2() {
     getByid("3DImgeDIv").appendChild(span); //addIconSpan(span); 
 
     function createVR2_DIV(viewportNum = viewportNumber) {
-        var VRPage = document.createElement("DIV");
-        VRPage.className = "page";
+        var VRPage = createElem("div", "VRPage", "page");
         VRPage.style.overflow = "hidden";
-        VRPage.id = "VRPage";
         VRPage.addEventListener("contextmenu", contextmenuF, false);
         getByid("pages").appendChild(VRPage);
         VRPage.style.display = "none";
 
-        var DIV = document.createElement("DIV");
-        DIV.id = "VR2_DIV";
+        var DIV = createElem("div", "VR2_DIV");
         DIV.setAttribute("border", 2);
         VRPage.appendChild(DIV);
     }
@@ -790,17 +787,14 @@ class VRCube {
         this.WCText.addEventListener("change", WCTextKeyDown, false);
         this.WWText.addEventListener("change", WWTextKeyDown, false);
 
-        userDIV.appendChild(this.WCLable);
-        userDIV.appendChild(this.WCText);
-        userDIV.appendChild(this.WWLable);
-        userDIV.appendChild(this.WWText);
+        appendChilds(userDIV, [this.WCLable, this.WCText, this.WWLable, this.WWText]);
 
         //////////opacity //////////
         var opacityLable = createElem("LABEL", null, "VR2_Label");
         opacityLable.innerText = "Opacity";
 
-        var opacityText = createElem("input", null, "VR2_Text");
-        opacityText.type = "number";
+        var opacityText   = createElem("input", null, "VR2_Text");
+        opacityText.type  = "number";
         opacityText.value = "100";
         opacityText.setAttribute("max", 100);
         opacityText.setAttribute("min", 0);
@@ -868,18 +862,18 @@ class VRCube {
         this.lut = lutSelect.options[lutSelect.options.selectedIndex].value;
 
         function ChangeLut() {
-            this.cube.lut = this.lutSelect.options[this.lutSelect.options.selectedIndex].value;
+            this.cube.lut     = this.lutSelect.options[this.lutSelect.options.selectedIndex].value;
             var defaultWindow = this.lutSelect.options[this.lutSelect.options.selectedIndex].defaultWindow;
-            var filter = this.lutSelect.options[this.lutSelect.options.selectedIndex].filter;
+            var filter        = this.lutSelect.options[this.lutSelect.options.selectedIndex].filter;
 
             if (defaultWindow) {
                 this.cube.windowCenter = defaultWindow.windowCenter == 'origin' ? this.cube.OriginWindowCenter : defaultWindow.windowCenter;
-                this.cube.windowWidth = defaultWindow.windowWidth == 'origin' ? this.cube.OriginWindowWidth : defaultWindow.windowWidth;
+                this.cube.windowWidth  = defaultWindow.windowWidth == 'origin' ? this.cube.OriginWindowWidth : defaultWindow.windowWidth;
                 if (!isNaN(this.cube.windowCenter)) this.cube.WCText.value = this.cube.windowCenter;
-                if (!isNaN(this.cube.windowWidth)) this.cube.WWText.value = this.cube.windowWidth;
+                if (!isNaN(this.cube.windowWidth))  this.cube.WWText.value = this.cube.windowWidth;
             }
             if (filter) this.cube.filter = filter;
-            else this.cube.filter = null;
+            else this.cube.filter        = null;
             this.cube.resetZXY();
             this.cube.reflesh();
         }
@@ -901,8 +895,7 @@ class VRCube {
 
         function ChangeShadow() {
             //this.ShadowCheck.setAttribute("disabled", "disabled");
-            if (this.ShadowCheck.checked) this.cube.shadow = true;
-            else this.cube.shadow = false;
+            this.cube.shadow = this.ShadowCheck.checked;
             this.cube.resetZXY();
             this.cube.reflesh();
             //requestAnimationFrame(() => { setTimeout(this.ShadowCheck.removeAttribute("disabled"), 500); });
@@ -925,8 +918,7 @@ class VRCube {
         SmoothCheck.type = "checkbox";
 
         function ChangeSmooth() {
-            if (this.SmoothCheck.checked) this.cube.smooth = true;
-            else this.cube.smooth = false;
+            this.cube.smooth = this.SmoothCheck.checked;
             this.cube.resetZXY();
             this.cube.reflesh();
         }
@@ -949,8 +941,7 @@ class VRCube {
 
         this.DisplayMarkCheck = DisplayMarkCheck;
         function ChangeDisplayMark() {
-            if (this.DisplayMarkCheck.checked) this.cube.displayMark = true;
-            else this.cube.displayMark = false;
+            this.cube.displayMark = this.DisplayMarkCheck.checked;
             this.cube.resetZXY();
             this.cube.reflesh();
         }
@@ -962,9 +953,8 @@ class VRCube {
         userDIV.appendChild(span);
 
         //////////Display Mark//////////
-        var span = createElem("span", null, "userSpan_VR2");
-        var InvertColorLable = createElem("LABEL", null, "VR2_Label");
-        InvertColorLable.innerText = "Invert Color";
+        var span             = createElem("span", null, "userSpan_VR2");
+        var InvertColorLable = createElem("LABEL", null, "VR2_Label", "Invert Color");
         InvertColorLable.style.float = "left";
 
         var InvertColorCheck = createElem("input", "VR2_InvertColorLableCheck", "userInput_VR2");
@@ -972,8 +962,7 @@ class VRCube {
 
         this.InvertColorCheck = InvertColorCheck;
         function ChangeInvertColor() {
-            if (this.InvertColorCheck.checked) this.cube.invertColor = true;
-            else this.cube.invertColor = false;
+            this.cube.invertColor = this.InvertColorCheck.checked;
             this.cube.resetZXY();
             this.cube.reflesh();
         }
@@ -996,8 +985,7 @@ class VRCube {
         this.ReduceSlicesCheck = ReduceSlicesCheck;
         if (this.sopList.length >= 50) ReduceSlicesCheck.setAttribute("checked", "checked");
         function ChangeReduceSlices() {
-            if (this.ReduceSlicesCheck.checked) this.cube.reduceSlices = true;
-            else this.cube.reduceSlices = false;
+            this.cube.reduceSlices = this.ReduceSlicesCheck.checked;
         }
         ChangeReduceSlices = ChangeReduceSlices.bind({ cube: this, ReduceSlicesCheck: ReduceSlicesCheck });
         ReduceSlicesCheck.addEventListener("change", ChangeReduceSlices, false);
@@ -1018,8 +1006,7 @@ class VRCube {
         this.PreviewCheck = PreviewCheck;
         if (this.sopList.length >= 35) PreviewCheck.setAttribute("checked", "checked");
         function ChangePreview() {
-            if (this.PreviewCheck.checked) this.cube.PreviewWhileRotating = true;
-            else this.cube.PreviewWhileRotating = false;
+            this.cube.PreviewWhileRotating = this.PreviewCheck.checked;
         }
         ChangePreview = ChangePreview.bind({ cube: this, PreviewCheck: PreviewCheck });
         PreviewCheck.addEventListener("change", ChangePreview, false);
@@ -1554,16 +1541,15 @@ function maskMarkForVR2(canvas, markName) {
 
     var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const data = imgData.data;
-    const strides = canvas.width * 4
 
     for (var mark of marks) {
-        if (mark.type != "RTSS") continue;
+        if (mark.type     != "RTSS")   continue;
         if (mark.showName != markName) continue;
 
         var polygon = [];
         const PixelSpacing = (1.0 / canvas.SOP.Image.rowPixelSpacing);
-        const imagePositionX = canvas.SOP.Image.imagePosition[0];
-        const imagePositionY = canvas.SOP.Image.imagePosition[1];
+        const imagePositionX = canvas.SOP.Image.imagePosition[1];
+        const imagePositionY = canvas.SOP.Image.imagePosition[0];
         for (var o = 0; o < mark.pointArray.length; o++) {
             const x = ((mark.pointArray[o].x - imagePositionX)) * PixelSpacing;
             const y = ((mark.pointArray[o].y - imagePositionY)) * PixelSpacing;
@@ -1571,14 +1557,8 @@ function maskMarkForVR2(canvas, markName) {
         }
 
         var mask = rasterizePolygon(canvas.width, canvas.height, polygon);
-        var count = 0, count4 = 3;
-        for (var y = 0; y < canvas.height; y++) {
-            for (var x = 0, x4 = 0; x < canvas.width; x++, x4 += 4) {
-                if (mask[count] == 0) data[count4] = 0;
-                count++; count4 += 4;
-            }
-        }
-        delete mask;
+        for (let i = 0; i < mask.length; i++) 
+            if (mask[i]==0) data[i * 4 + 3] = 0;
     }
     ctx.putImageData(imgData, 0, 0);
 }
@@ -1593,10 +1573,10 @@ function drawMarkForVR2(canvas) {
         if (mark.color) ctx.strokeStyle = ctx.fillStyle = "" + mark.color;
 
         ctx.beginPath();
+        var PixelSpacing   = (1.0 / canvas.SOP.Image.rowPixelSpacing);
+        var imagePositionX = parseFloat(canvas.SOP.Image.data.string(Tag.ImagePositionPatient).split("\\")[1]);
+        var imagePositionY = parseFloat(canvas.SOP.Image.data.string(Tag.ImagePositionPatient).split("\\")[0]);
         for (var o = 0; o < mark.pointArray.length; o++) {
-            var PixelSpacing = (1.0 / canvas.SOP.Image.rowPixelSpacing);
-            var imagePositionX = parseFloat(canvas.SOP.Image.data.string(Tag.ImagePositionPatient).split("\\")[0]);
-            var imagePositionY = parseFloat(canvas.SOP.Image.data.string(Tag.ImagePositionPatient).split("\\")[1]);
             var x1 = Math.ceil((mark.pointArray[o].x - imagePositionX) * PixelSpacing);
             var y1 = Math.ceil((mark.pointArray[o].y - imagePositionY) * PixelSpacing);
             var o2 = o == mark.pointArray.length - 1 ? 0 : o + 1;
@@ -1687,7 +1667,7 @@ function getRotationMatrix(rotateX = 0, rotateY = 0, rotateZ = 0) {
 }
 
 function getScaleMatrix(scale) {
-    return scaleMatrix = [
+    return [
         scale, 0, 0, 0,
         0, scale, 0, 0,
         0, 0, scale, 0,
@@ -1734,13 +1714,13 @@ function getFacingCubeFace(matrix) {
     if (bestFace.includes("X") || bestFace.includes("Y")) {
         for (let n of normals) {
             const worldN = applyMat3(n.vec, rot);
-            const dot = worldN[0] * cameraDir[0] + worldN[1] * cameraDir[1] + worldN[2] * cameraDir[2];
+            const dot    = worldN[0] * cameraDir[0] + worldN[1] * cameraDir[1] + worldN[2] * cameraDir[2];
             if (n.name.includes("Z") && Math.abs(dot) > 0.25 && (bestFace.includes("X") || bestFace.includes("Y"))) {
-                bestDot = dot;
+                bestDot  = dot;
                 bestFace = n.name;
             }
             if (!(bestFace.includes("X") || bestFace.includes("Y")) && dot > bestDot) {
-                bestDot = dot;
+                bestDot  = dot;
                 bestFace = n.name;
             }
         }
@@ -1755,17 +1735,17 @@ function getFacingCubeFace(matrix) {
         }
     }
     else if (bestFace.includes("X") && Math.abs(matrix[2]) > 0.5 && Math.abs(matrix[9]) > 0.5) {
-        if (bestFace == "+X") bestFace = "-Y";
+        if      (bestFace == "+X") bestFace = "-Y";
         else if (bestFace == "-X") bestFace = "+Y";
         if (matrix[4] < 0) {
-            if (bestFace == "+Y") bestFace = "-Y";
+            if      (bestFace == "+Y") bestFace = "-Y";
             else if (bestFace == "-Y") bestFace = "+Y";
         }
     } else if (bestFace.includes("Y") && matrix[0] < 0) {
-        if (bestFace == "+Y") bestFace = "-Y";
+        if      (bestFace == "+Y") bestFace = "-Y";
         else if (bestFace == "-Y") bestFace = "+Y";
     } else if (bestFace.includes("X") && matrix[5] < 0) {
-        if (bestFace == "+X") bestFace = "-X";
+        if      (bestFace == "+X") bestFace = "-X";
         else if (bestFace == "-X") bestFace = "+X";
     }
     return bestFace;

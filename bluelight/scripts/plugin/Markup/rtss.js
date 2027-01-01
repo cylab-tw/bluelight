@@ -90,16 +90,10 @@ function getColorFromRGB(str) {
 }
 
 function DeleteSelectedRTSS() {
-    var reference;
-    for (var m = 0; m < PatientMark.length; m++) {
-        if (PatientMark[m].showName == getByid('textROIName').value) {
-            reference = PatientMark[m];
-            break;
-        }
-    }
-    PatientMark.splice(PatientMark.indexOf(reference), 1);
+    var index = PatientMark.findIndex(m => m.showName == getByid("textROIName").value);
+    if (index < 0) return;
+    PatientMark.splice(index, 1);
     displayMark();
-
     refreshMarkFromSop(GetViewport().sop);
 }
 
@@ -527,7 +521,7 @@ class writeRTSSTool extends ToolEvt {
     onMouseMove(e) {
         var viewport = GetViewport();
 
-        if (rightMouseDown == true) scale_size(e, getCurrPoint(e)[0], getCurrPoint(e)[1]);
+        if (rightMouseDown == true) scale_size();
 
         if (!rightMouseDown && MarkCollider.selected) {
             var angle2point = rotateCalculation(e, true)
@@ -573,9 +567,9 @@ function writertss() {
 }
 
 function drawRTSSEdit(obj) {
-    var canvas = obj.canvas, Mark = obj.Mark, viewport = obj.viewport;
+    var { canvas, Mark, viewport } = obj;
     if (!Mark || toolEvt.constructor.name != "eraseRTSSTool") return;
-    if (!Mark || Mark.type != "RTSS" || Mark.pointArray.length < 2) return;
+    if (Mark.type != "RTSS" || Mark.pointArray.length < 2) return;
 
     var ctx = canvas.getContext("2d"), color = null;
     try {
